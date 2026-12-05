@@ -1,3 +1,7 @@
+## 5.0.0
+**Breaking Changes**
+* Migrated from `package:flutter/material.dart` to `package:material_ui/material_ui.dart`. Requires Flutter `>=3.47.0`.
+
 ## 4.0.1
 * Cleaned up deprecation warnings.
 
