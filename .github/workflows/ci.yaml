@@ -41,7 +41,7 @@ jobs:
         run: dart pub publish --dry-run
 
   example:
-    name: Build example (Wasm)
+    name: 'Example: analyze, test, build (Wasm)'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -51,8 +51,18 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Install dependencies
+        working-directory: example
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: example
+        run: flutter analyze
+
+      - name: Test
+        working-directory: example
+        run: flutter test
+
       - name: Build web
         working-directory: example
-        run: |
-          flutter pub get
-          flutter build web --wasm --release
+        run: flutter build web --wasm --release
