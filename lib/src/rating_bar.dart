@@ -65,6 +65,7 @@ class RatingBar extends StatefulWidget {
     this.itemSize,
     this.itemPadding,
     this.itemSpacing,
+    this.separatorBuilder,
     this.runSpacing = 0,
     this.direction = Axis.horizontal,
     this.textDirection,
@@ -157,6 +158,7 @@ class RatingBar extends StatefulWidget {
        ),
        _items = items ?? ratingWidget,
        _itemBuilder = null,
+       _emptyItemBuilder = null,
        _glyph = null,
        _shape = null,
        _morphRated = null,
@@ -166,9 +168,13 @@ class RatingBar extends StatefulWidget {
   /// Creates a rating bar whose items are built by [_itemBuilder].
   ///
   /// The unrated portion of each item is drawn according to [unratedStyle]
-  /// (by default a silhouette in [unratedColor]).
+  /// (by default a silhouette in [unratedColor]), unless `emptyItemBuilder`
+  /// is given: the unrated portion of item `index` then shows
+  /// `emptyItemBuilder(context, index)`, painted as is. Use it for a
+  /// different symbol per item when empty, such as outlined icons.
   const new builder({
     required IndexedWidgetBuilder this._itemBuilder,
+    this._emptyItemBuilder,
     this.onRatingUpdate,
     this.rating,
     this.initialRating = 0,
@@ -178,6 +184,7 @@ class RatingBar extends StatefulWidget {
     this.itemSize,
     this.itemPadding,
     this.itemSpacing,
+    this.separatorBuilder,
     this.runSpacing = 0,
     this.direction = Axis.horizontal,
     this.textDirection,
@@ -283,6 +290,7 @@ class RatingBar extends StatefulWidget {
     this.itemSize,
     this.itemPadding,
     this.itemSpacing,
+    this.separatorBuilder,
     this.runSpacing = 0,
     this.direction = Axis.horizontal,
     this.textDirection,
@@ -335,6 +343,7 @@ class RatingBar extends StatefulWidget {
        _morphRated = null,
        _morphUnrated = null,
        _itemBuilder = null,
+       _emptyItemBuilder = null,
        _items = null,
        wrapAlignment = null,
        tapOnlyMode = false,
@@ -360,6 +369,7 @@ class RatingBar extends StatefulWidget {
     this.itemSize,
     this.itemPadding,
     this.itemSpacing,
+    this.separatorBuilder,
     this.runSpacing = 0,
     this.direction = Axis.horizontal,
     this.textDirection,
@@ -412,6 +422,7 @@ class RatingBar extends StatefulWidget {
        _morphRated = null,
        _morphUnrated = null,
        _itemBuilder = null,
+       _emptyItemBuilder = null,
        _items = null,
        wrapAlignment = null,
        tapOnlyMode = false,
@@ -442,6 +453,7 @@ class RatingBar extends StatefulWidget {
     this.itemSize,
     this.itemPadding,
     this.itemSpacing,
+    this.separatorBuilder,
     this.runSpacing = 0,
     this.direction = Axis.horizontal,
     this.textDirection,
@@ -494,6 +506,7 @@ class RatingBar extends StatefulWidget {
        _morphRated = rated,
        _morphUnrated = unrated,
        _itemBuilder = null,
+       _emptyItemBuilder = null,
        _items = null,
        wrapAlignment = null,
        tapOnlyMode = false,
@@ -552,6 +565,17 @@ class RatingBar extends StatefulWidget {
   /// Defaults to [RatingBarThemeData.itemSpacing], then 0.
   /// {@endtemplate}
   final double? itemSpacing;
+
+  /// Builds a widget placed between item `index` and item `index + 1`, such
+  /// as a dot or a divider.
+  ///
+  /// Separators are display only: they take no pointer events or semantics,
+  /// and taps or drags over them pick the nearest item. They are built once
+  /// and never rebuilt by rating changes, but they repaint with the bar while
+  /// it animates, so wrap an expensive separator in a `RepaintBoundary`.
+  /// Combine with [itemSpacing] for space around them. Null (the default)
+  /// adds nothing.
+  final IndexedWidgetBuilder? separatorBuilder;
 
   /// Space between runs when the items wrap onto multiple lines.
   final double runSpacing;
@@ -776,6 +800,7 @@ class RatingBar extends StatefulWidget {
 
   final RatingItems? _items;
   final IndexedWidgetBuilder? _itemBuilder;
+  final IndexedWidgetBuilder? _emptyItemBuilder;
   final IconData? _glyph;
   final ShapeBorder? _shape;
   final RoundedPolygon? _morphRated;
@@ -1075,15 +1100,21 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
 
   // Tap.
 
+  // A tap commits on release, not on press: a press that turns into a scroll
+  // or another gesture (tap cancel) leaves the rating unchanged.
   void _handleTapDown(TapDownDetails details) {
     final position = _resolve(details.globalPosition);
     if (position == null) return;
     _press(position.index);
     _start();
-    _commit(_tapValue(position));
   }
 
   void _handleTapUp(TapUpDetails details) {
+    final position = _resolve(details.globalPosition);
+    if (position != null) {
+      _start();
+      _commit(_tapValue(position));
+    }
     _release();
     _end(_committed.value);
   }
@@ -1260,7 +1291,10 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
 
   List<Widget> _itemChildren(BuildContext context, int index) {
     if (widget._itemBuilder case final builder?) {
-      return [builder(context, index)];
+      return [
+        builder(context, index),
+        ?widget._emptyItemBuilder?.call(context, index),
+      ];
     }
     if (widget._items case final items?) {
       return [items.empty, items.half, items.full];
@@ -1327,6 +1361,16 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
           ),
         ),
     ];
+    if (widget.separatorBuilder case final separator?) {
+      for (var index = widget.itemCount - 1; index > 0; index--) {
+        children.insert(
+          index,
+          IgnorePointer(
+            child: ExcludeSemantics(child: separator(context, index - 1)),
+          ),
+        );
+      }
+    }
 
     Widget bar = RepaintBoundary(
       child: Wrap(

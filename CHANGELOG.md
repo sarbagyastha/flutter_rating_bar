@@ -64,7 +64,10 @@ compiling.
 * `itemLabelBuilder` for Material tooltips, semantics and announcements.
 * `ratedColorBuilder` for value-based colors.
 * `unratedStyle` (`mask`, `grayscale`, `opacity`) and `unratedOpacity`.
-* `itemSpacing` and `runSpacing`.
+* `itemSpacing` and `runSpacing`, plus `separatorBuilder` for any widget
+  between items.
+* `emptyItemBuilder` on `RatingBar.builder`: a separate widget for the
+  unrated part of each item.
 * `allowClear` and `clearOnAnyItem`.
 * Slider semantics with increase and decrease actions.
 * `RatingFormField`, `RatingSummary` (with Material `LinearProgressIndicator`
@@ -95,6 +98,8 @@ migrates the renames)
 
 **Behavior changes**
 * `onRatingUpdate` is now optional; null makes the bar read-only.
+* A tap sets the rating when the finger lifts, not when it touches down, so
+  scrolling a list that starts on a bar no longer changes its rating.
 * Outside expressive mode, default colors no longer come from the Material
   theme. The unrated color defaults to the `IconTheme` color at 38% opacity;
   use `RatingBarTheme`, or a `motionScheme` for `ColorScheme` colors.

@@ -131,7 +131,8 @@ const gallerySections = <GallerySection>[
         title: 'Any widget',
         description:
             'RatingBar.builder builds a different widget for each item; the '
-            'unrated part is masked for you.',
+            'unrated part is masked for you, or drawn by emptyItemBuilder. '
+            'separatorBuilder goes between items.',
         sourcePath: 'showcases/basics/builder_rating.dart',
         builder: BuilderRating.new,
       ),

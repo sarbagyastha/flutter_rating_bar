@@ -238,9 +238,12 @@ void main() {
       final gesture = await tester.startGesture(itemPoint(tester, 0));
       await gesture.moveTo(itemPoint(tester, 3));
       await tester.pump();
-      // Only the initial press counts; moving does not change the rating.
-      expect(shownRating(tester), 1);
+      expect(shownRating(tester), 0);
+      // Moving past the touch slop cancels the tap, so nothing is committed.
       await gesture.up();
+      await tester.pump();
+      expect(shownRating(tester), 0);
+      expect(updates, isEmpty);
     });
 
     testWidgets('does not rebuild items while dragging', (tester) async {
@@ -564,6 +567,173 @@ void main() {
       );
       expect(tester.getSize(items.at(0)), const Size.square(20));
       expect(tester.getSize(items.at(5)), const Size.square(30));
+    });
+  });
+
+  group('RatingBar taps commit on release', () {
+    testWidgets('a held press does not change the rating', (tester) async {
+      final updates = <double>[];
+      await tester.pumpWidget(
+        host(RatingBar.builder(itemBuilder: box, onRatingUpdate: updates.add)),
+      );
+      final gesture = await tester.startGesture(itemPoint(tester, 2));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(updates, isEmpty);
+      expect(shownRating(tester), 0);
+      await gesture.up();
+      await tester.pump();
+      expect(updates, [3]);
+      expect(shownRating(tester), 3);
+    });
+
+    testWidgets('scrolling a list over the bar leaves the rating alone', (
+      tester,
+    ) async {
+      final updates = <double>[];
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: ListView(
+              children: [
+                const SizedBox(height: 100),
+                Center(
+                  child: RatingBar.builder(
+                    itemBuilder: box,
+                    onRatingUpdate: updates.add,
+                  ),
+                ),
+                const SizedBox(height: 2000),
+              ],
+            ),
+          ),
+        ),
+      );
+      final gesture = await tester.startGesture(itemPoint(tester, 2));
+      // Long enough for the tap recognizer to report the press.
+      await tester.pump(const Duration(milliseconds: 150));
+      // 60px: past the touch slop, while the bar stays on screen.
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(const Offset(0, -6));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(updates, isEmpty);
+      expect(shownRating(tester), 0);
+    });
+  });
+
+  group('RatingBar emptyItemBuilder', () {
+    testWidgets('adds an empty child to every item', (tester) async {
+      final emptyIndexes = <int>[];
+      await tester.pumpWidget(
+        host(
+          RatingBar.builder(
+            itemBuilder: box,
+            emptyItemBuilder: (context, index) {
+              emptyIndexes.add(index);
+              return const SizedBox.square(dimension: 10);
+            },
+            rating: 2.5,
+          ),
+        ),
+      );
+      expect(emptyIndexes, [0, 1, 2, 3, 4]);
+      for (final item in renderItems(tester)) {
+        expect(item.childCount, 2);
+      }
+      expect(fills(tester), [1, 1, 0.5, 0, 0]);
+    });
+
+    testWidgets('without it, builder items have a single child', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(const RatingBar.builder(itemBuilder: box, rating: 2)),
+      );
+      expect(renderItems(tester).first.childCount, 1);
+    });
+  });
+
+  group('RatingBar separatorBuilder', () {
+    Widget dot(BuildContext context, int index) =>
+        SizedBox(key: ValueKey('dot$index'), width: 12, height: 4);
+
+    testWidgets('places a separator between each pair of items', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          RatingBar.builder(
+            itemBuilder: box,
+            separatorBuilder: dot,
+            onRatingUpdate: (_) {},
+          ),
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        final separator = tester.getRect(find.byKey(ValueKey('dot$i')));
+        expect(separator.left, tester.getRect(items.at(i)).right);
+        expect(separator.right, tester.getRect(items.at(i + 1)).left);
+      }
+      expect(find.byKey(const ValueKey('dot4')), findsNothing);
+    });
+
+    testWidgets('taps on a separator pick the nearest item', (tester) async {
+      final updates = <double>[];
+      await tester.pumpWidget(
+        host(
+          RatingBar.builder(
+            itemBuilder: box,
+            separatorBuilder: dot,
+            onRatingUpdate: updates.add,
+          ),
+        ),
+      );
+      // Just right of the middle of the separator after item 1: item 2 wins.
+      final separator = tester.getRect(find.byKey(const ValueKey('dot1')));
+      await tester.tapAt(separator.center + const Offset(1, 0));
+      await tester.pump();
+      expect(updates, [3]);
+    });
+
+    testWidgets('separators are not rebuilt by rating changes', (tester) async {
+      var builds = 0;
+      await tester.pumpWidget(
+        host(
+          RatingBar.builder(
+            itemBuilder: box,
+            separatorBuilder: (context, index) {
+              builds++;
+              return const SizedBox(width: 4);
+            },
+            onRatingUpdate: (_) {},
+          ),
+        ),
+      );
+      expect(builds, 4);
+      await tapItem(tester, 3);
+      final gesture = await tester.startGesture(itemPoint(tester, 0));
+      await gesture.moveTo(itemPoint(tester, 4));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(builds, 4);
+    });
+
+    testWidgets('right-to-left keeps separators between the items', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          RatingBar.builder(itemBuilder: box, separatorBuilder: dot),
+          textDirection: TextDirection.rtl,
+        ),
+      );
+      final separator = tester.getRect(find.byKey(const ValueKey('dot0')));
+      expect(separator.right, tester.getRect(items.at(0)).left);
+      expect(separator.left, tester.getRect(items.at(1)).right);
     });
   });
 }

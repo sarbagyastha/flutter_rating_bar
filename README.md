@@ -200,6 +200,21 @@ RatingBar.builder(
 )
 ```
 
+Want your own empty look instead of a tinted copy? Add `emptyItemBuilder`;
+a partly rated item shows both, split at the fill. Put anything between items
+with `separatorBuilder`.
+
+```dart
+RatingBar.builder(
+  itemBuilder: (context, _) => const Icon(Icons.favorite, color: Colors.pink),
+  emptyItemBuilder: (context, _) =>
+      const Icon(Icons.favorite_border, color: Colors.pink),
+  separatorBuilder: (context, _) => const Text('·'),
+  itemSpacing: 4,
+  onRatingUpdate: (rating) => print(rating),
+)
+```
+
 <a id="rating-items"></a>
 
 ### 💖 Full, half and empty widgets

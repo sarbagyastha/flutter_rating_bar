@@ -124,9 +124,11 @@ class RatingItemRegistry {
 
 /// A single rating item.
 ///
-/// It has three modes:
+/// It has four modes:
 ///
 /// * one child: a builder item, drawn rated, unrated or split by `fill`;
+/// * two children (`rated`, `empty`): like one child, but the unrated part
+///   shows `empty`, painted as is;
 /// * three children (`empty`, `half`, `full`): one of them is drawn as is;
 /// * no children with a [glyph]: an icon, shape or morph painted directly.
 ///
@@ -160,8 +162,8 @@ class const RatingItem({
   /// Creates a rating item.
   this
     : assert(
-        children.length == 1 || children.length == 3 || glyph != null,
-        'A RatingItem needs one child, three children or a glyph.',
+        (children.length >= 1 && children.length <= 3) || glyph != null,
+        'A RatingItem needs one to three children or a glyph.',
       );
 
   @override
@@ -576,7 +578,7 @@ class RenderRatingItem extends RenderBox
   // layers, both of which require compositing.
   @override
   bool get alwaysNeedsCompositing =>
-      childCount == 1 || (childCount == 3 && _canGlow);
+      childCount == 1 || childCount == 2 || (childCount == 3 && _canGlow);
 
   @override
   double computeMinIntrinsicWidth(double height) => _itemSize;
@@ -708,7 +710,8 @@ class RenderRatingItem extends RenderBox
       return;
     }
 
-    _paintBuilderChild(context, offset, firstChild!, fill, value);
+    final rated = firstChild!;
+    _paintBuilderChild(context, offset, rated, fill, value, childAfter(rated));
   }
 
   /// The color of the glow at the current rating.
@@ -858,14 +861,20 @@ class RenderRatingItem extends RenderBox
     Offset offset,
     RenderBox child,
     double fill,
-    double value,
-  ) {
+    double value, [
+    RenderBox? empty,
+  ]) {
     final ratedColor = _ratedColorBuilder?.call(value);
     final ratedFilter = ratedColor == null
         ? null
         : ColorFilter.mode(ratedColor, BlendMode.srcIn);
-    final unratedFilter = _unratedStyle.colorFilter(_unratedColor);
-    final unratedAlpha = _unratedStyle == RatingUnratedStyle.opacity
+    // A separate empty child is painted as is, like `RatingItems.empty`.
+    final unratedChild = empty ?? child;
+    final unratedFilter = empty != null
+        ? null
+        : _unratedStyle.colorFilter(_unratedColor);
+    final unratedAlpha =
+        empty == null && _unratedStyle == RatingUnratedStyle.opacity
         ? (_unratedOpacity.clamp(0.0, 1.0) * 255).round()
         : null;
 
@@ -877,7 +886,7 @@ class RenderRatingItem extends RenderBox
       _paintRegion(
         context,
         offset,
-        child,
+        unratedChild,
         _unrated,
         filter: unratedFilter,
         alpha: unratedAlpha,
@@ -895,7 +904,7 @@ class RenderRatingItem extends RenderBox
       _paintRegion(
         context,
         offset,
-        child,
+        unratedChild,
         _unrated,
         clip: unrated,
         filter: unratedFilter,

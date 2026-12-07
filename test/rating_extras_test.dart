@@ -289,9 +289,11 @@ void main() {
       final gesture = await tester.startGesture(itemPoint(tester, 0));
       await gesture.moveTo(itemPoint(tester, 3));
       await tester.pump();
-      // Only the initial press counts; moving does not change the rating.
-      expect(shownRating(tester), 1);
+      expect(shownRating(tester), 0);
+      // Moving past the touch slop cancels the tap, so nothing is committed.
       await gesture.up();
+      await tester.pump();
+      expect(shownRating(tester), 0);
     });
 
     testWidgets('ignoreGestures makes the bar read-only', (tester) async {
