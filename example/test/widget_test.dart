@@ -4,6 +4,7 @@ import 'package:flutter_rating_bar_example/app/gallery_app.dart';
 import 'package:flutter_rating_bar_example/gallery/catalog.dart';
 import 'package:flutter_rating_bar_example/showcases/expressive/hero_morph.dart';
 import 'package:flutter_rating_bar_example/showcases/styling/labels.dart';
+import 'package:flutter_rating_bar_example/widgets/brand.dart';
 import 'package:flutter_rating_bar_example/widgets/source_code_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +28,40 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.text('Material 3 Expressive'), findsOneWidget);
     expect(find.byType(HeroMorph), findsOneWidget);
+    expect(find.byType(BrandLogo), findsOneWidget);
+    expect(find.byType(BrandBanner), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the banner follows the theme brightness', (tester) async {
+    await pumpGallery(tester, const Size(1400, 2400));
+    String bannerAsset() {
+      final image = tester.widget<Image>(
+        find.descendant(
+          of: find.byType(BrandBanner),
+          matching: find.byType(Image),
+        ),
+      );
+      return (image.image as AssetImage).assetName;
+    }
+
+    expect(bannerAsset(), 'assets/brand/frb-banner-light.png');
+    await tester.tap(find.byTooltip('Dark mode'));
+    await tester.pumpAndSettle();
+    expect(bannerAsset(), 'assets/brand/frb-banner-dark.png');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the banner is shown on the first section only', (tester) async {
+    await pumpGallery(tester, const Size(1400, 2400));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationRail),
+        matching: find.text('Basics'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(BrandBanner), findsNothing);
   });
 
   testWidgets('uses a navigation bar on narrow screens', (tester) async {

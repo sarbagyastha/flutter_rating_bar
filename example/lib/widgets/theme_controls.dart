@@ -6,7 +6,7 @@ class const ThemeControls({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = AppSettingsScope.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == .dark;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -37,8 +37,7 @@ class const ThemeControls({super.key}) extends StatelessWidget {
           icon: Icon(
             isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
           ),
-          onPressed: () =>
-              settings.themeMode = isDark ? ThemeMode.light : ThemeMode.dark,
+          onPressed: () => settings.themeMode = isDark ? .light : .dark,
         ),
       ],
     );

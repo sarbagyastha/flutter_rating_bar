@@ -18,13 +18,13 @@ ThemeData buildAppTheme({required Color seed, required Brightness brightness}) {
     extensions: [RatingBarThemeData.expressive(colorScheme)],
     cardTheme: CardThemeData(
       elevation: 0,
-      margin: EdgeInsets.zero,
+      margin: .zero,
       color: colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: .circular(28)),
     ),
     chipTheme: const ChipThemeData(showCheckmark: false),
     segmentedButtonTheme: const SegmentedButtonThemeData(
-      style: ButtonStyle(visualDensity: VisualDensity.compact),
+      style: ButtonStyle(visualDensity: .compact),
     ),
   );
 }

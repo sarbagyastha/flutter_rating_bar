@@ -6,8 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// One section of the gallery: a header followed by its showcase cards in a
 /// responsive masonry layout (one column on phones, up to three on desktop).
-class const SectionView({required final GallerySection section, super.key})
-    extends StatelessWidget {
+class const SectionView({
+  required final GallerySection section,
+
+  /// Optional widget shown above the section header.
+  final Widget? leading,
+  super.key,
+}) extends StatelessWidget {
   static const _maxWidth = 1400.0;
   static const _gap = 16.0;
 
@@ -43,6 +48,10 @@ class const SectionView({required final GallerySection section, super.key})
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (leading case final leading?) ...[
+                      leading,
+                      const SizedBox(height: 32),
+                    ],
                     _SectionHeader(section: section),
                     const SizedBox(height: 24),
                     for (final showcase in wide) ...[

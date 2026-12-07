@@ -44,6 +44,21 @@ ThemeData(
 )
 ```
 
+## Branding and launcher icons
+
+- `assets/brand/` holds copies of the package logo and banners from the
+  repository's `assets/` folder. The logo is in the app bar, and the
+  light or dark banner opens the gallery. Flutter can only bundle assets
+  that live inside the app's folder, so these are copies.
+- `launcher_icons/` holds the icon sources derived from the logo: full-bleed
+  (iOS, web, Android legacy), a rounded tile (macOS, favicon) and a star-only
+  Android adaptive foreground. `icons_launcher.yaml` maps them to platforms.
+  After changing them, regenerate the platform icons:
+
+  ```sh
+  dart run icons_launcher:create
+  ```
+
 ## Adding a showcase
 
 1. Create a file in the matching `lib/showcases/<section>/` folder, with one

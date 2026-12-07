@@ -6,15 +6,16 @@ class const SeedOption(final String name, final Color color);
 /// App-wide appearance settings: light/dark mode and the seed color.
 class AppSettings extends ChangeNotifier {
   static const seeds = <SeedOption>[
+    // The amber of the logo (assets/brand/frb-logo.png); the default.
+    SeedOption('Brand', Color(0xFFF59E0B)),
     SeedOption('Violet', Color(0xFF6750A4)),
     SeedOption('Ocean', Color(0xFF00639B)),
     SeedOption('Teal', Color(0xFF006A60)),
     SeedOption('Forest', Color(0xFF3B6939)),
-    SeedOption('Amber', Color(0xFF8B5000)),
     SeedOption('Coral', Color(0xFFB3261E)),
   ];
 
-  ThemeMode _themeMode = ThemeMode.light;
+  ThemeMode _themeMode = .light;
   Color _seed = seeds.first.color;
 
   ThemeMode get themeMode => _themeMode;

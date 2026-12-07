@@ -29,14 +29,8 @@ class _GalleryAppState extends State<GalleryApp> {
           title: 'Flutter Rating Bar',
           debugShowCheckedModeBanner: false,
           themeMode: _settings.themeMode,
-          theme: buildAppTheme(
-            seed: _settings.seed,
-            brightness: Brightness.light,
-          ),
-          darkTheme: buildAppTheme(
-            seed: _settings.seed,
-            brightness: Brightness.dark,
-          ),
+          theme: buildAppTheme(seed: _settings.seed, brightness: .light),
+          darkTheme: buildAppTheme(seed: _settings.seed, brightness: .dark),
           home: const GalleryPage(),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter_rating_bar_example/gallery/catalog.dart';
 import 'package:flutter_rating_bar_example/gallery/section_view.dart';
+import 'package:flutter_rating_bar_example/widgets/brand.dart';
 import 'package:flutter_rating_bar_example/widgets/theme_controls.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +24,12 @@ class _GalleryPageState extends State<GalleryPage> {
     final width = MediaQuery.sizeOf(context).width;
     final useRail = width >= GalleryPage.railBreakpoint;
     final section = gallerySections[_index];
-    final body = SectionView(key: ValueKey(section.label), section: section);
+    final body = SectionView(
+      key: ValueKey(section.label),
+      section: section,
+      // The package banner greets users on the first section only.
+      leading: _index == 0 ? const BrandBanner() : null,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -78,29 +84,12 @@ class _GalleryPageState extends State<GalleryPage> {
 class const _AppTitle() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Row(
+    return const Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: ShapeDecoration(
-            color: colorScheme.primaryContainer,
-            shape: const StarBorder(
-              innerRadiusRatio: 0.6,
-              pointRounding: 0.5,
-              points: 8,
-            ),
-          ),
-          child: Icon(
-            Icons.star_rounded,
-            size: 18,
-            color: colorScheme.onPrimaryContainer,
-          ),
-        ),
-        const SizedBox(width: 12),
-        const Flexible(
+        BrandLogo(),
+        SizedBox(width: 12),
+        Flexible(
           child: Text('Flutter Rating Bar', overflow: TextOverflow.ellipsis),
         ),
       ],
