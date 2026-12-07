@@ -1,18 +1,50 @@
 name: flutter_rating_bar
-description: A simple yet fully customizable ratingbar for flutter which also include a rating bar indicator, supporting any fraction of rating.
-version: 4.0.1
+description: >-
+  Star rating bar for Flutter: half and fractional ratings, any icon, shape or
+  widget, Material 3 Expressive morphing shapes, springs and glow, forms.
+version: 5.0.0
 repository: https://github.com/sarbagyastha/flutter_rating_bar
-homepage: https://sarbagyastha.com.np
+issue_tracker: https://github.com/sarbagyastha/flutter_rating_bar/issues
+homepage: https://rating.sarbagyastha.com.np/
+documentation: https://pub.dev/documentation/flutter_rating_bar/latest/
+
+topics:
+  - rating
+  - rating-bar
+  - stars
+  - material-design
+  - animation
+
+screenshots:
+  - description: The flutter_rating_bar gallery app with Material 3 Expressive shape morphing.
+    path: screenshots/gallery.webp
+  - description: Animated demo of RatingBar.morph shapes morphing and glowing while dragging.
+    path: screenshots/demo.webp
+  - description: Shape morphing rating bar built with RatingBar.morph and MaterialShapes.
+    path: screenshots/morph.webp
+  - description: Material 3 Expressive motion schemes, outline glow and morphing indicator.
+    path: screenshots/motion.webp
+  - description: Star ratings from icons, shapes, any widget and full, half and empty images.
+    path: screenshots/basics.webp
+  - description: Half and step ratings, labels, value-based colors, min and max ratings.
+    path: screenshots/behavior.webp
+  - description: Read-only RatingBar and an app-store style RatingSummary histogram.
+    path: screenshots/display.webp
+  - description: Recipes with a validated review form, a product card and a feedback prompt.
+    path: screenshots/recipes.webp
+  - description: The gallery in dark mode with a violet ColorScheme.
+    path: screenshots/gallery_dark.webp
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-  flutter: '>=2.5.0'
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.11.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^5.0.0+1
+  very_good_analysis: ^11.1.0

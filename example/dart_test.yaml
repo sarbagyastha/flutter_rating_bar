@@ -1,0 +1,4 @@
+tags:
+  screenshots:
+    # Writes the README and pub.dev images; see
+    # test/screenshots/generate_screenshots_test.dart.

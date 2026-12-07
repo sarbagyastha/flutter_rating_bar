@@ -1,3 +1,131 @@
+## 5.0.0
+**November 21, 2026**
+
+A from-scratch rewrite on modern Dart focused on performance and Material 3 Expressive,
+with 4.x code still compiling.
+
+**Requirements**
+* Dart `^3.13.0`, Flutter `>=3.47.0`.
+* Built on `material_ui` (`^1.11.0`): shapes, springs, `Tooltip`,
+  `LinearProgressIndicator`, `ColorScheme` and theme tokens come from it
+  instead of hand-rolled copies. Expressive behavior is opt-in, so non-Material
+  looks are still possible.
+
+**Material 3 Expressive**
+* `RatingBar.morph`: items morph from an
+  unrated to a rated `MaterialShapes` shape (for example `circle` to `sunny`)
+  as they fill. A partly rated item takes the in-between shape and a blended
+  color.
+* `motionScheme: RatingMotionScheme.standard | .expressive` on every bar
+  and the theme turns on expressive mode: item fills and morphs are
+  driven by the `Springs` tokens, keep their velocity when interrupted, and
+  jump when the platform asks to reduce motion. `.morph` defaults to
+  `expressive`.
+* `spatialSpring` and `effectsSpring` override the scheme's springs.
+* `pressBounce`: the pressed item squashes and springs back.
+* `staggerDelay`: items that change together cascade (30ms apart by default).
+* In expressive mode, unset colors come from the ambient `ColorScheme`
+  (`primary`, `surfaceContainerHighest`, `secondary` for focus).
+* `RatingBarThemeData` is a `ThemeExtension`, so it can live in
+  `ThemeData.extensions`; `RatingBarThemeData.expressive(colorScheme)` sets up
+  colors and springs in one call.
+* `MaterialShapes`, `RoundedPolygon`, `CornerRounding` and `Springs` are
+  re-exported.
+
+**Glow**
+* The glow follows each item's outline (shape, icon glyph or widget
+  silhouette) instead of a circle, lights only the rated part of the bar in
+  proportion to the fill, fades in and out (on a spring in expressive mode),
+  and takes its color from `ratedColorBuilder` when set.
+* `RatingGlow.opacity` and `RatingGlow.showOn` (`drag`, `press`, `hover`,
+  `focus`; drag and press by default).
+
+**Performance**
+* Each item is a single render object that reads the rating at paint time:
+  dragging, hovering and animating only repaint. No widgets are rebuilt and
+  `itemBuilder` is not called again.
+* One gesture detector per bar instead of one per item, no `Material` wrapper,
+  and layer reuse for clipping, color filters and glows.
+* New `.icon` and `.shape` constructors paint glyphs directly without child
+  widgets.
+
+**New**
+* `RatingBar.icon` and `RatingBar.shape`.
+* A `RatingBar` without `onRatingUpdate` is a read-only display of any
+  fractional `rating` (such as 3.7), with `semanticLabel` and read-only
+  semantics instead of a disabled slider.
+* Controlled `rating` on `RatingBar`.
+* `stepSize` for any rating increment. `allowHalfRating` remains as a
+  shortcut for `stepSize: 0.5`; setting both is an assertion error.
+* Keyboard support (arrow keys, Home, End) with a focus ring, plus `focusNode`,
+  `autofocus` and `focusColor`.
+* Hover preview with `onHover`, `hoverPreview` and `mouseCursor`.
+* Animated fill with `animationDuration` and `animationCurve`.
+* `enableFeedback` for haptics, plus `onRatingStart` and `onRatingEnd`.
+* `itemLabelBuilder` for Material tooltips, semantics and announcements.
+* `ratedColorBuilder` for value-based colors.
+* `unratedStyle` (`mask`, `grayscale`, `opacity`) and `unratedOpacity`.
+* `itemSpacing` and `runSpacing`, plus `separatorBuilder` for any widget
+  between items.
+* `emptyItemBuilder` on `RatingBar.builder`: a separate widget for the
+  unrated part of each item.
+* `allowClear` and `clearOnAnyItem`.
+* `fillMode: RatingFillMode.single` fills only the item the rating falls in,
+  for scales where each item is a choice, such as mood faces
+  ([#69](https://github.com/sarbagyastha/flutter_rating_bar/issues/69)).
+* `RatingUnratedStyle.hidden` paints only the rated part; hidden items keep
+  their space and still take taps
+  ([#72](https://github.com/sarbagyastha/flutter_rating_bar/issues/72)).
+* `itemExtent` (a `Size`) for items that are not square; `itemSize` stays a
+  number for square items
+  ([#55](https://github.com/sarbagyastha/flutter_rating_bar/issues/55)).
+* Slider semantics with increase and decrease actions.
+* `RatingFormField`, `RatingSummary` (with Material `LinearProgressIndicator`
+  bars and `TextTheme` styles), and `RatingBarTheme` with
+  `RatingBarThemeData`.
+
+**Docs**
+* New branding, a redesigned README, and fresh screenshots (including an
+  animated demo) generated from the gallery app; they are also listed on
+  pub.dev.
+
+**Fixes**
+* `updateOnDrag` reported a stale value.
+* Taps ignored vertical direction, RTL and padding when picking a half rating.
+* Drag ignored wrapped runs and spacing.
+* `maxRating` was not applied to taps.
+
+**Deprecated** (still working, removal planned for 6.0.0; `dart fix --apply`
+migrates the renames)
+* `RatingWidget` → `RatingItems`; `ratingWidget` → `items`.
+* `wrapAlignment` → `alignment`; `updateOnDrag` → `reportWhileDragging`.
+* `tapOnlyMode` → `enableDrag: false`; `ignoreGestures` → `onRatingUpdate: null`.
+* `glow`, `glowColor` and `glowRadius` → `glowStyle: RatingGlow(...)`.
+* `itemPadding` (on `RatingBar`, `RatingFormField` and `RatingBarThemeData`)
+  → `itemSpacing` for the gap between items; wrap the bar in a `Padding` for
+  space around it.
+* `RatingBarIndicator` → `RatingBar` without `onRatingUpdate` (`.icon`,
+  `.shape` and `.morph` keep their names; the default constructor becomes
+  `RatingBar.builder`). `RatingBarIndicator` now wraps a read-only
+  `RatingBar`.
+
+**Behavior changes**
+* `onRatingUpdate` is now optional; null makes the bar read-only.
+* A tap sets the rating when the finger lifts, not when it touches down, so
+  scrolling a list that starts on a bar no longer changes its rating.
+* Outside expressive mode, default colors no longer come from the Material
+  theme. The unrated color defaults to the `IconTheme` color at 38% opacity;
+  use `RatingBarTheme`, or a `motionScheme` for `ColorScheme` colors.
+* The default `animationCurve` is `Easing.standard`.
+* The glow no longer lights unrated items, and also shows on press.
+* In RTL, read-only bars (and `RatingBarIndicator`) fill from the right
+  instead of mirroring the item widgets.
+* `itemPadding` now accepts any `EdgeInsetsGeometry` (it is deprecated, see
+  above).
+* `itemSize` and `itemPadding` are now nullable so that the theme can supply
+  them; the defaults are unchanged.
+* The example app was rebuilt from scratch.
+
 ## 4.0.1
 * Cleaned up deprecation warnings.
 

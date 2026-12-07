@@ -1,0 +1,12 @@
+name: flutter_rating_bar_test_fixes
+description: Golden tests for the data-driven fixes in lib/fix_data.yaml.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_rating_bar:
+    path: ../

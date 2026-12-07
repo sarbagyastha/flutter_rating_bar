@@ -10,6 +10,11 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 
+    // Window title from PRODUCT_NAME (Configs/AppInfo.xcconfig).
+    if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String {
+      self.title = name
+    }
+
     super.awakeFromNib()
   }
 }

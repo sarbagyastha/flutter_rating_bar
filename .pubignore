@@ -1,0 +1,15 @@
+# A .pubignore replaces the root .gitignore when publishing, so the usual
+# generated files are listed here too.
+.dart_tool/
+build/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+pubspec.lock
+coverage/
+
+# Repository tooling.
+test_fixes/
+.github/
+tool/

@@ -1,0 +1,21 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+
+void main() {
+  RatingBar(
+    items: RatingItems(
+      full: const SizedBox(),
+      half: const SizedBox(),
+      empty: const SizedBox(),
+    ),
+    alignment: WrapAlignment.center,
+    reportWhileDragging: true,
+    onRatingUpdate: (_) {},
+  );
+  RatingBar.builder(
+    itemBuilder: (_, _) => const SizedBox(),
+    alignment: WrapAlignment.end,
+    reportWhileDragging: true,
+    onRatingUpdate: (_) {},
+  );
+}

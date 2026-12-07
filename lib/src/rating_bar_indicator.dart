@@ -1,28 +1,190 @@
-part of 'rating_bar.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_rating_bar/src/rating_bar.dart';
+import 'package:flutter_rating_bar/src/rating_motion_scheme.dart';
+import 'package:flutter_rating_bar/src/rating_unrated_style.dart';
+import 'package:material_ui/material_ui.dart'
+    show MaterialShapes, RoundedPolygon;
 
-/// A widget to display rating as assigned using [rating] property.
+/// A read-only rating display that supports any fractional [rating], such as
+/// 3.7.
 ///
-/// This is a read only version of [RatingBar].
-///
-/// Use [RatingBar], if interactive version is required.
-/// i.e. if user input is required.
-class RatingBarIndicator extends StatefulWidget {
-  /// Creates a read only rating bar indicator.
-  const RatingBarIndicator({
-    required this.itemBuilder,
+/// Deprecated: a [RatingBar] with no `onRatingUpdate` and a `rating` does the
+/// same, for example `RatingBar.icon(Icons.star, rating: 3.7)`.
+@Deprecated(
+  'Use RatingBar with onRatingUpdate: null and rating: instead. '
+  'This widget will be removed in 6.0.0.',
+)
+class RatingBarIndicator extends StatelessWidget {
+  /// Creates an indicator whose items are built by [itemBuilder].
+  @Deprecated(
+    'Use RatingBar with onRatingUpdate: null and rating: instead. '
+    'This widget will be removed in 6.0.0.',
+  )
+  const new({
+    required IndexedWidgetBuilder this.itemBuilder,
+    this.rating = 0,
+    this.itemCount = 5,
+    this.itemSize,
+    this.itemPadding,
+    this.itemSpacing,
+    this.direction = .horizontal,
     this.textDirection,
     this.unratedColor,
-    this.direction = Axis.horizontal,
-    this.itemCount = 5,
-    this.itemPadding = EdgeInsets.zero,
-    this.itemSize = 40.0,
+    this.unratedStyle,
+    this.unratedOpacity,
+    this.ratedColorBuilder,
     this.physics = const NeverScrollableScrollPhysics(),
-    this.rating = 0.0,
+    this.animationDuration,
+    this.animationCurve,
+    this.semanticLabel,
+    this.motionScheme,
+    this.spatialSpring,
+    this.effectsSpring,
+    this.staggerDelay,
     super.key,
-  });
+  }) : assert(itemCount > 0, 'itemCount must be positive.'),
+       assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
+       _icon = null,
+       _shape = null,
+       _morphRated = null,
+       _morphUnrated = null,
+       _color = null;
 
-  /// {@macro flutterRatingBar.itemBuilder}
-  final IndexedWidgetBuilder itemBuilder;
+  /// Creates an indicator that paints [icon] directly (fastest).
+  @Deprecated(
+    'Use RatingBar with onRatingUpdate: null and rating: instead. '
+    'This widget will be removed in 6.0.0.',
+  )
+  const new icon(
+    IconData icon, {
+    this._color,
+    this.rating = 0,
+    this.itemCount = 5,
+    this.itemSize,
+    this.itemPadding,
+    this.itemSpacing,
+    this.direction = .horizontal,
+    this.textDirection,
+    this.unratedColor,
+    this.unratedStyle,
+    this.unratedOpacity,
+    this.ratedColorBuilder,
+    this.physics = const NeverScrollableScrollPhysics(),
+    this.animationDuration,
+    this.animationCurve,
+    this.semanticLabel,
+    this.motionScheme,
+    this.spatialSpring,
+    this.effectsSpring,
+    this.staggerDelay,
+    super.key,
+  }) : assert(itemCount > 0, 'itemCount must be positive.'),
+       assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
+       itemBuilder = null,
+       _icon = icon,
+       _shape = null,
+       _morphRated = null,
+       _morphUnrated = null;
+
+  /// Creates an indicator that paints the outer path of [shape].
+  @Deprecated(
+    'Use RatingBar with onRatingUpdate: null and rating: instead. '
+    'This widget will be removed in 6.0.0.',
+  )
+  const new shape(
+    ShapeBorder shape, {
+    this._color,
+    this.rating = 0,
+    this.itemCount = 5,
+    this.itemSize,
+    this.itemPadding,
+    this.itemSpacing,
+    this.direction = .horizontal,
+    this.textDirection,
+    this.unratedColor,
+    this.unratedStyle,
+    this.unratedOpacity,
+    this.ratedColorBuilder,
+    this.physics = const NeverScrollableScrollPhysics(),
+    this.animationDuration,
+    this.animationCurve,
+    this.semanticLabel,
+    this.motionScheme,
+    this.spatialSpring,
+    this.effectsSpring,
+    this.staggerDelay,
+    super.key,
+  }) : assert(itemCount > 0, 'itemCount must be positive.'),
+       assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
+       itemBuilder = null,
+       _icon = null,
+       _shape = shape,
+       _morphRated = null,
+       _morphUnrated = null;
+
+  /// Creates an indicator whose items morph from the [unrated] to the [rated]
+  /// Material 3 Expressive shape as they fill; a partly rated item takes the
+  /// in-between shape and a blended color.
+  ///
+  /// [unrated] defaults to [MaterialShapes.circle], and [motionScheme] to
+  /// [RatingMotionScheme.expressive] (after the theme).
+  @Deprecated(
+    'Use RatingBar with onRatingUpdate: null and rating: instead. '
+    'This widget will be removed in 6.0.0.',
+  )
+  const new morph({
+    required RoundedPolygon rated,
+    RoundedPolygon? unrated,
+    this._color,
+    this.rating = 0,
+    this.itemCount = 5,
+    this.itemSize,
+    this.itemPadding,
+    this.itemSpacing,
+    this.direction = .horizontal,
+    this.textDirection,
+    this.unratedColor,
+    this.unratedStyle,
+    this.unratedOpacity,
+    this.ratedColorBuilder,
+    this.physics = const NeverScrollableScrollPhysics(),
+    this.animationDuration,
+    this.animationCurve,
+    this.semanticLabel,
+    this.motionScheme,
+    this.spatialSpring,
+    this.effectsSpring,
+    this.staggerDelay,
+    super.key,
+  }) : assert(itemCount > 0, 'itemCount must be positive.'),
+       assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
+       itemBuilder = null,
+       _icon = null,
+       _shape = null,
+       _morphRated = rated,
+       _morphUnrated = unrated;
+
+  /// Builds the widget of each item. Null for `.icon`, `.shape` and `.morph`.
+  final IndexedWidgetBuilder? itemBuilder;
+
+  /// The rating to display. Any fraction is supported.
+  final double rating;
+
+  /// {@macro flutterRatingBar.itemCount}
+  final int itemCount;
+
+  /// {@macro flutterRatingBar.itemSize}
+  final double? itemSize;
+
+  /// {@macro flutterRatingBar.itemPadding}
+  final EdgeInsetsGeometry? itemPadding;
+
+  /// {@macro flutterRatingBar.itemSpacing}
+  final double? itemSpacing;
+
+  /// {@macro flutterRatingBar.direction}
+  final Axis direction;
 
   /// {@macro flutterRatingBar.textDirection}
   final TextDirection? textDirection;
@@ -30,163 +192,156 @@ class RatingBarIndicator extends StatefulWidget {
   /// {@macro flutterRatingBar.unratedColor}
   final Color? unratedColor;
 
-  /// {@macro flutterRatingBar.direction}
-  final Axis direction;
+  /// {@macro flutterRatingBar.unratedStyle}
+  final RatingUnratedStyle? unratedStyle;
 
-  /// {@macro flutterRatingBar.itemCount}
-  final int itemCount;
+  /// {@macro flutterRatingBar.unratedOpacity}
+  final double? unratedOpacity;
 
-  /// {@macro flutterRatingBar.itemPadding}
-  final EdgeInsets itemPadding;
+  /// {@macro flutterRatingBar.ratedColorBuilder}
+  final Color Function(double rating)? ratedColorBuilder;
 
-  /// {@macro flutterRatingBar.itemSize}
-  final double itemSize;
-
-  /// Controls the scrolling behaviour of rating bar.
-  ///
-  /// Default is [NeverScrollableScrollPhysics].
+  /// Scroll physics when the items overflow. Defaults to
+  /// [NeverScrollableScrollPhysics].
   final ScrollPhysics physics;
 
-  /// Defines the rating value for indicator.
-  ///
-  /// Default is 0.0
-  final double rating;
+  /// {@macro flutterRatingBar.animationDuration}
+  final Duration? animationDuration;
 
-  @override
-  State<RatingBarIndicator> createState() => _RatingBarIndicatorState();
-}
+  /// {@macro flutterRatingBar.animationCurve}
+  final Curve? animationCurve;
 
-class _RatingBarIndicatorState extends State<RatingBarIndicator> {
-  double _ratingFraction = 0;
-  int _ratingNumber = 0;
-  bool _isRTL = false;
+  /// Semantic label, for example "Average rating". The value is announced as
+  /// "3.5 of 5".
+  final String? semanticLabel;
 
-  @override
-  void initState() {
-    super.initState();
-    _ratingNumber = widget.rating.truncate() + 1;
-    _ratingFraction = widget.rating - _ratingNumber + 1;
-  }
+  /// {@macro flutterRatingBar.motionScheme}
+  final RatingMotionScheme? motionScheme;
+
+  /// {@macro flutterRatingBar.spatialSpring}
+  final SpringDescription? spatialSpring;
+
+  /// {@macro flutterRatingBar.effectsSpring}
+  final SpringDescription? effectsSpring;
+
+  /// {@macro flutterRatingBar.staggerDelay}
+  final Duration? staggerDelay;
+
+  final IconData? _icon;
+  final ShapeBorder? _shape;
+  final RoundedPolygon? _morphRated;
+  final RoundedPolygon? _morphUnrated;
+  final Color? _color;
 
   @override
   Widget build(BuildContext context) {
-    final textDirection = widget.textDirection ?? Directionality.of(context);
-    _isRTL = textDirection == TextDirection.rtl;
-    _ratingNumber = widget.rating.truncate() + 1;
-    _ratingFraction = widget.rating - _ratingNumber + 1;
-    return SingleChildScrollView(
-      scrollDirection: widget.direction,
-      physics: widget.physics,
-      child: widget.direction == Axis.horizontal
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              textDirection: textDirection,
-              children: _children,
-            )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              textDirection: textDirection,
-              children: _children,
-            ),
-    );
-  }
-
-  List<Widget> get _children {
-    return List.generate(
-      widget.itemCount,
-      (index) {
-        if (widget.textDirection != null) {
-          if (widget.textDirection == TextDirection.rtl &&
-              Directionality.of(context) != TextDirection.rtl) {
-            return Transform(
-              transform: Matrix4.identity()..scale(-1.0, 1, 1),
-              alignment: Alignment.center,
-              transformHitTests: false,
-              child: _buildItems(index),
-            );
-          }
-        }
-        return _buildItems(index);
-      },
-    );
-  }
-
-  Widget _buildItems(int index) {
-    return Padding(
-      padding: widget.itemPadding,
-      child: SizedBox(
-        width: widget.itemSize,
-        height: widget.itemSize,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            FittedBox(
-              child: index + 1 < _ratingNumber
-                  ? widget.itemBuilder(context, index)
-                  : ColorFiltered(
-                      colorFilter: ColorFilter.mode(
-                        widget.unratedColor ?? Theme.of(context).disabledColor,
-                        BlendMode.srcIn,
-                      ),
-                      child: widget.itemBuilder(context, index),
-                    ),
-            ),
-            if (index + 1 == _ratingNumber)
-              if (_isRTL)
-                FittedBox(
-                  child: ClipRect(
-                    clipper: _IndicatorClipper(
-                      ratingFraction: _ratingFraction,
-                      rtlMode: _isRTL,
-                    ),
-                    child: widget.itemBuilder(context, index),
-                  ),
-                )
-              else
-                FittedBox(
-                  child: ClipRect(
-                    clipper: _IndicatorClipper(
-                      ratingFraction: _ratingFraction,
-                    ),
-                    child: widget.itemBuilder(context, index),
-                  ),
-                ),
-          ],
-        ),
+    final Widget bar = switch ((itemBuilder, _icon, _shape, _morphRated)) {
+      (final IndexedWidgetBuilder builder, _, _, _) => RatingBar.builder(
+        itemBuilder: builder,
+        rating: rating,
+        itemCount: itemCount,
+        itemSize: itemSize,
+        itemPadding: itemPadding,
+        itemSpacing: itemSpacing,
+        direction: direction,
+        textDirection: textDirection,
+        unratedColor: unratedColor,
+        unratedStyle: unratedStyle,
+        unratedOpacity: unratedOpacity,
+        ratedColorBuilder: ratedColorBuilder,
+        animationDuration: animationDuration,
+        animationCurve: animationCurve,
+        semanticLabel: semanticLabel,
+        motionScheme: motionScheme,
+        spatialSpring: spatialSpring,
+        effectsSpring: effectsSpring,
+        staggerDelay: staggerDelay,
       ),
+      (_, final IconData icon, _, _) => RatingBar.icon(
+        icon,
+        color: _color,
+        rating: rating,
+        itemCount: itemCount,
+        itemSize: itemSize,
+        itemPadding: itemPadding,
+        itemSpacing: itemSpacing,
+        direction: direction,
+        textDirection: textDirection,
+        unratedColor: unratedColor,
+        unratedStyle: unratedStyle,
+        unratedOpacity: unratedOpacity,
+        ratedColorBuilder: ratedColorBuilder,
+        animationDuration: animationDuration,
+        animationCurve: animationCurve,
+        semanticLabel: semanticLabel,
+        motionScheme: motionScheme,
+        spatialSpring: spatialSpring,
+        effectsSpring: effectsSpring,
+        staggerDelay: staggerDelay,
+      ),
+      (_, _, final ShapeBorder shape, _) => RatingBar.shape(
+        shape,
+        color: _color,
+        rating: rating,
+        itemCount: itemCount,
+        itemSize: itemSize,
+        itemPadding: itemPadding,
+        itemSpacing: itemSpacing,
+        direction: direction,
+        textDirection: textDirection,
+        unratedColor: unratedColor,
+        unratedStyle: unratedStyle,
+        unratedOpacity: unratedOpacity,
+        ratedColorBuilder: ratedColorBuilder,
+        animationDuration: animationDuration,
+        animationCurve: animationCurve,
+        semanticLabel: semanticLabel,
+        motionScheme: motionScheme,
+        spatialSpring: spatialSpring,
+        effectsSpring: effectsSpring,
+        staggerDelay: staggerDelay,
+      ),
+      (_, _, _, final RoundedPolygon rated) => RatingBar.morph(
+        rated: rated,
+        unrated: _morphUnrated,
+        color: _color,
+        rating: rating,
+        itemCount: itemCount,
+        itemSize: itemSize,
+        itemPadding: itemPadding,
+        itemSpacing: itemSpacing,
+        direction: direction,
+        textDirection: textDirection,
+        unratedColor: unratedColor,
+        unratedStyle: unratedStyle,
+        unratedOpacity: unratedOpacity,
+        ratedColorBuilder: ratedColorBuilder,
+        animationDuration: animationDuration,
+        animationCurve: animationCurve,
+        semanticLabel: semanticLabel,
+        motionScheme: motionScheme,
+        spatialSpring: spatialSpring,
+        effectsSpring: effectsSpring,
+        staggerDelay: staggerDelay,
+      ),
+      _ => throw StateError('RatingBarIndicator has no item description.'),
+    };
+    // The items overflow into a scroll view, as in 4.x, rather than wrapping.
+    return SingleChildScrollView(
+      scrollDirection: direction,
+      physics: physics,
+      child: bar,
     );
   }
-}
-
-class _IndicatorClipper extends CustomClipper<Rect> {
-  _IndicatorClipper({
-    required this.ratingFraction,
-    this.rtlMode = false,
-  });
-
-  final double ratingFraction;
-  final bool rtlMode;
 
   @override
-  Rect getClip(Size size) {
-    return rtlMode
-        ? Rect.fromLTRB(
-            size.width - size.width * ratingFraction,
-            0,
-            size.width,
-            size.height,
-          )
-        : Rect.fromLTRB(
-            0,
-            0,
-            size.width * ratingFraction,
-            size.height,
-          );
-  }
-
-  @override
-  bool shouldReclip(_IndicatorClipper oldClipper) {
-    return ratingFraction != oldClipper.ratingFraction ||
-        rtlMode != oldClipper.rtlMode;
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('rating', rating))
+      ..add(IntProperty('itemCount', itemCount, defaultValue: 5))
+      ..add(
+        EnumProperty('direction', direction, defaultValue: Axis.horizontal),
+      );
   }
 }

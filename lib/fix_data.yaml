@@ -1,0 +1,67 @@
+# Data-driven fixes for `dart fix --apply`, migrating 4.x code to 5.x names.
+# See https://github.com/flutter/flutter/blob/main/docs/contributing/Data-driven-Fixes.md
+version: 1
+transforms:
+  - title: "Rename to 'RatingItems'"
+    date: 2026-12-04
+    element:
+      uris: ['flutter_rating_bar.dart']
+      typedef: 'RatingWidget'
+    changes:
+      - kind: 'rename'
+        newName: 'RatingItems'
+
+  - title: "Rename to 'items'"
+    date: 2026-12-04
+    element:
+      uris: ['flutter_rating_bar.dart']
+      constructor: ''
+      inClass: 'RatingBar'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ratingWidget'
+        newName: 'items'
+
+  - title: "Rename to 'alignment'"
+    date: 2026-12-04
+    element:
+      uris: ['flutter_rating_bar.dart']
+      constructor: ''
+      inClass: 'RatingBar'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wrapAlignment'
+        newName: 'alignment'
+
+  - title: "Rename to 'alignment'"
+    date: 2026-12-04
+    element:
+      uris: ['flutter_rating_bar.dart']
+      constructor: 'builder'
+      inClass: 'RatingBar'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wrapAlignment'
+        newName: 'alignment'
+
+  - title: "Rename to 'reportWhileDragging'"
+    date: 2026-12-04
+    element:
+      uris: ['flutter_rating_bar.dart']
+      constructor: ''
+      inClass: 'RatingBar'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'updateOnDrag'
+        newName: 'reportWhileDragging'
+
+  - title: "Rename to 'reportWhileDragging'"
+    date: 2026-12-04
+    element:
+      uris: ['flutter_rating_bar.dart']
+      constructor: 'builder'
+      inClass: 'RatingBar'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'updateOnDrag'
+        newName: 'reportWhileDragging'
