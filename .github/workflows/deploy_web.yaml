@@ -33,7 +33,7 @@ jobs:
         working-directory: example
         run: |
           flutter pub get
-          flutter build web --release --base-href "${{ steps.pages.outputs.base_path }}/"
+          flutter build web --wasm --release --base-href "${{ steps.pages.outputs.base_path }}/"
 
       - uses: actions/upload-pages-artifact@v5
         with:
