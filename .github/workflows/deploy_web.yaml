@@ -34,6 +34,9 @@ jobs:
         run: |
           flutter pub get
           flutter build web --wasm --release --base-href "${{ steps.pages.outputs.base_path }}/"
+          # GitHub Pages serves 404.html for unknown paths, so deep links such
+          # as /basics boot the app, which then routes to the section.
+          cp build/web/index.html build/web/404.html
 
       - uses: actions/upload-pages-artifact@v5
         with:

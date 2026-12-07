@@ -1,0 +1,57 @@
+name: 🐛 Bug report
+description: Something doesn't work the way the docs say it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this! A small, runnable example
+        is the fastest way to a fix.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you expected, and what you saw instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: The smallest `main.dart` that shows the problem.
+      render: dart
+    validations:
+      required: true
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or recordings
+      description: Drag and drop images or videos here, if they help.
+
+  - type: input
+    id: package-version
+    attributes:
+      label: flutter_rating_bar version
+      placeholder: 5.0.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: flutter doctor -v
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Platforms
+      multiple: true
+      options: [Android, iOS, Web, macOS, Windows, Linux]
+    validations:
+      required: true

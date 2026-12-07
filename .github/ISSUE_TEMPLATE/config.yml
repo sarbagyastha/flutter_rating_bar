@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📚 API documentation
+    url: https://pub.dev/documentation/flutter_rating_bar/latest/
+    about: Every widget and property, documented.
+  - name: ▶️ Live demo and gallery
+    url: https://rating.sarbagyastha.com.np/
+    about: Try every feature in the browser, with source for each card.

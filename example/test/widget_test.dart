@@ -2,11 +2,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter_rating_bar_example/app/gallery_app.dart';
 import 'package:flutter_rating_bar_example/gallery/catalog.dart';
+import 'package:flutter_rating_bar_example/gallery/gallery_page.dart';
 import 'package:flutter_rating_bar_example/showcases/expressive/hero_morph.dart';
 import 'package:flutter_rating_bar_example/showcases/styling/labels.dart';
 import 'package:flutter_rating_bar_example/widgets/brand.dart';
 import 'package:flutter_rating_bar_example/widgets/source_code_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -92,6 +94,66 @@ void main() {
     }
   });
 
+  group('routes', () {
+    Future<GoRouter> pumpAt(WidgetTester tester, String location) async {
+      tester.view.physicalSize = const Size(1400, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // A new key per location: a reused app would keep its first router.
+      await tester.pumpWidget(
+        GalleryApp(key: ValueKey(location), initialLocation: location),
+      );
+      await tester.pumpAndSettle();
+      return GoRouter.of(tester.element(find.byType(GalleryPage)));
+    }
+
+    String location(GoRouter router) =>
+        router.routerDelegate.currentConfiguration.uri.path;
+
+    testWidgets('every section has its own path', (tester) async {
+      for (final section in gallerySections) {
+        final router = await pumpAt(tester, section.path);
+        expect(location(router), section.path);
+        expect(find.text(section.headline), findsWidgets);
+        expect(tester.takeException(), isNull, reason: section.path);
+      }
+    });
+
+    testWidgets('the root and unknown paths open the first section', (
+      tester,
+    ) async {
+      for (final path in ['/', '/nope']) {
+        final router = await pumpAt(tester, path);
+        expect(location(router), '/expressive', reason: path);
+        expect(find.text('Material 3 Expressive'), findsOneWidget);
+      }
+    });
+
+    testWidgets('picking a destination updates the path', (tester) async {
+      final router = await pumpAt(tester, '/expressive');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.text('Recipes'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(location(router), '/recipes');
+      expect(
+        find.text('Complete patterns you can copy into an app.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the browser tab title names the section', (tester) async {
+      await pumpAt(tester, '/display');
+      expect(
+        tester.widget<Title>(find.byType(Title).last).title,
+        'Display · Flutter Rating Bar',
+      );
+    });
+  });
+
   testWidgets('tapping the hero bar updates the rating', (tester) async {
     await pumpGallery(tester, const Size(1400, 2400));
 
@@ -99,7 +161,8 @@ void main() {
     Finder inHero(Finder finder) => find.descendant(of: hero, matching: finder);
     expect(inHero(find.text('3.5')), findsOneWidget);
 
-    final bar = tester.getRect(inHero(find.byType(RatingBar)));
+    // The first bar is the hero; the rest are its one-item shape pickers.
+    final bar = tester.getRect(inHero(find.byType(RatingBar)).first);
     await tester.tapAt(bar.centerRight - const Offset(4, 0));
     await tester.pumpAndSettle();
 
