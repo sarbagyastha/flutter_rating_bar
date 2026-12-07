@@ -12,6 +12,7 @@
 [![Pub](https://img.shields.io/pub/v/flutter_rating_bar.svg?logo=dart&color=F59E0B)](https://pub.dev/packages/flutter_rating_bar)
 [![Likes](https://img.shields.io/pub/likes/flutter_rating_bar?logo=flutter&color=F59E0B)](https://pub.dev/packages/flutter_rating_bar/score)
 [![Points](https://img.shields.io/pub/points/flutter_rating_bar?color=F59E0B)](https://pub.dev/packages/flutter_rating_bar/score)
+[![CI](https://github.com/sarbagyastha/flutter_rating_bar/actions/workflows/ci.yaml/badge.svg)](https://github.com/sarbagyastha/flutter_rating_bar/actions/workflows/ci.yaml)
 [![License](https://img.shields.io/badge/license-MIT-4F46E5.svg)](https://github.com/sarbagyastha/flutter_rating_bar/blob/main/LICENSE)
 [![Web Demo](https://img.shields.io/badge/try-web%20demo-4F46E5.svg)](https://rating.sarbagyastha.com.np/)
 [![GitHub stars](https://img.shields.io/github/stars/sarbagyastha/flutter_rating_bar.svg?style=social)](https://github.com/sarbagyastha/flutter_rating_bar)

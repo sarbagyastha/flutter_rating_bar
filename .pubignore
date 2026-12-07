@@ -13,3 +13,9 @@ coverage/
 test_fixes/
 .github/
 tool/
+
+# GitHub-only files.
+assets/social-preview.png
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+SECURITY.md
