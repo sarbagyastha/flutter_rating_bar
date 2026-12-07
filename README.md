@@ -40,7 +40,7 @@ and `.icon`, `.shape` and `.morph` items are painted directly without child
 widgets. Springs, glows and morphs only exist while something moves: a
 resting bar paints like a static one.
 
-#### [Web Demo](https://sarbagyastha.com.np/flutter_rating_bar/)
+#### [Web Demo](https://rating.sarbagyastha.com.np)
 
 ## Usage
 
