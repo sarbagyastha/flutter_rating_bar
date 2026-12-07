@@ -23,7 +23,7 @@ Stars, hearts, emoji, blobs that **morph** into flowers: a fast, fully
 customizable rating bar for Flutter with any fraction you like and
 **Material 3 Expressive** springs baked in.
 
-<img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/demo.webp" alt="Rating bar items morphing from circles into sunny shapes while dragging" width="720">
+<a href="https://rating.sarbagyastha.com.np/expressive"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/demo.webp" alt="Rating bar items morphing from circles into sunny shapes while dragging" width="720"></a>
 
 **[✨ Features](#features)** ·
 **[🚀 Quick start](#quick-start)** ·
@@ -113,32 +113,38 @@ Want it to wiggle? 🪄 Swap in `RatingBar.morph(rated: MaterialShapes.sunny, ..
 
 Every screenshot below is a live card in the
 [gallery app](https://rating.sarbagyastha.com.np/), with its source
-one tap away.
+one tap away. Click one to open its section:
+[expressive](https://rating.sarbagyastha.com.np/expressive) ·
+[basics](https://rating.sarbagyastha.com.np/basics) ·
+[behavior](https://rating.sarbagyastha.com.np/behavior) ·
+[styling](https://rating.sarbagyastha.com.np/styling) ·
+[display](https://rating.sarbagyastha.com.np/display) ·
+[recipes](https://rating.sarbagyastha.com.np/recipes).
 
 <table>
   <tr>
-    <td width="50%"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/gallery.webp" alt="Gallery app, light"></td>
-    <td width="50%"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/gallery_dark.webp" alt="Gallery app, dark"></td>
+    <td width="50%"><a href="https://rating.sarbagyastha.com.np/expressive"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/gallery.webp" alt="Gallery app, light"></a></td>
+    <td width="50%"><a href="https://rating.sarbagyastha.com.np/expressive"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/gallery_dark.webp" alt="Gallery app, dark"></a></td>
   </tr>
   <tr>
     <td align="center">☀️ The gallery app</td>
     <td align="center">🌙 …and after dark</td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/basics.webp" alt="Icons, shapes, widgets and images"></td>
-    <td><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/motion.webp" alt="Motion schemes, glow and expressive indicator"></td>
+    <td><a href="https://rating.sarbagyastha.com.np/basics"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/basics.webp" alt="Icons, shapes, widgets and images"></a></td>
+    <td><a href="https://rating.sarbagyastha.com.np/expressive"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/motion.webp" alt="Motion schemes, glow and expressive indicator"></a></td>
   </tr>
   <tr>
-    <td align="center">⭐ Icons, shapes, widgets, images</td>
-    <td align="center">🌀 Springs, glow, cascades</td>
+    <td align="center"><a href="https://rating.sarbagyastha.com.np/basics">⭐ Icons, shapes, widgets, images</a></td>
+    <td align="center"><a href="https://rating.sarbagyastha.com.np/expressive">🌀 Springs, glow, cascades</a></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/behavior.webp" alt="Half ratings, labels, colors and limits"></td>
-    <td><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/recipes.webp" alt="Review form, product card and feedback prompt"></td>
+    <td><a href="https://rating.sarbagyastha.com.np/behavior"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/behavior.webp" alt="Half ratings, labels, colors and limits"></a></td>
+    <td><a href="https://rating.sarbagyastha.com.np/recipes"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/recipes.webp" alt="Review form, product card and feedback prompt"></a></td>
   </tr>
   <tr>
-    <td align="center">🎚️ Halves, steps, labels, colors</td>
-    <td align="center">🧩 Ready-made recipes</td>
+    <td align="center"><a href="https://rating.sarbagyastha.com.np/behavior">🎚️ Halves, steps, labels, colors</a></td>
+    <td align="center"><a href="https://rating.sarbagyastha.com.np/recipes">🧩 Ready-made recipes</a></td>
   </tr>
 </table>
 
@@ -263,7 +269,7 @@ The heart icons are
 
 ## 🌀 Material 3 Expressive
 
-<img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/morph.webp" alt="RatingBar.morph showcase">
+<a href="https://rating.sarbagyastha.com.np/expressive"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/morph.webp" alt="RatingBar.morph showcase"></a>
 
 <a id="morph"></a>
 
@@ -384,7 +390,7 @@ to get `onRatingUpdate` on every drag step instead of only on release.
 
 ## 📊 Read-only ratings and summaries
 
-<img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/display.webp" alt="Read-only RatingBar and RatingSummary">
+<a href="https://rating.sarbagyastha.com.np/display"><img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/display.webp" alt="Read-only RatingBar and RatingSummary"></a>
 
 ```dart
 RatingBar.icon(

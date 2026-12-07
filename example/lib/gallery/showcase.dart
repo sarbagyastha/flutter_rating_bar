@@ -29,4 +29,9 @@ class const GallerySection({
   required final String headline,
   required final String description,
   required final List<Showcase> showcases,
-});
+}) {
+  /// The section's browser path, such as `/basics`.
+  ///
+  /// The README links its screenshots here, so keep these stable.
+  String get path => '/${label.toLowerCase()}';
+}
