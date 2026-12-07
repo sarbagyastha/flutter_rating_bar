@@ -177,7 +177,7 @@ RatingBar.builder(
   initialRating: 3,
   minRating: 1,
   allowHalfRating: true,
-  itemPadding: const EdgeInsets.symmetric(horizontal: 4),
+  itemSpacing: 8,
   itemBuilder: (context, _) => const Icon(Icons.star, color: Colors.amber),
   onRatingUpdate: (rating) => print(rating),
 )
@@ -456,6 +456,7 @@ dart fix --apply
 | `ignoreGestures: true` | `onRatingUpdate: null` |
 | `glow: false` | `glowStyle: RatingGlow.none` |
 | `glowColor:`, `glowRadius:` | `glowStyle: RatingGlow(color: ..., radius: ...)` |
+| `itemPadding: EdgeInsets.symmetric(horizontal: 4)` | `itemSpacing: 8` (wrap the bar in `Padding` for outer space) |
 | `RatingBarIndicator(...)` | `RatingBar.builder(...)` without `onRatingUpdate` |
 | `RatingBarIndicator.icon/.shape/.morph` | `RatingBar.icon/.shape/.morph` without `onRatingUpdate` |
 

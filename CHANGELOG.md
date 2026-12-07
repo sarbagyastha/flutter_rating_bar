@@ -91,6 +91,9 @@ migrates the renames)
 * `wrapAlignment` → `alignment`; `updateOnDrag` → `reportWhileDragging`.
 * `tapOnlyMode` → `enableDrag: false`; `ignoreGestures` → `onRatingUpdate: null`.
 * `glow`, `glowColor` and `glowRadius` → `glowStyle: RatingGlow(...)`.
+* `itemPadding` (on `RatingBar`, `RatingFormField` and `RatingBarThemeData`)
+  → `itemSpacing` for the gap between items; wrap the bar in a `Padding` for
+  space around it.
 * `RatingBarIndicator` → `RatingBar` without `onRatingUpdate` (`.icon`,
   `.shape` and `.morph` keep their names; the default constructor becomes
   `RatingBar.builder`). `RatingBarIndicator` now wraps a read-only
@@ -107,9 +110,10 @@ migrates the renames)
 * The glow no longer lights unrated items, and also shows on press.
 * In RTL, read-only bars (and `RatingBarIndicator`) fill from the right
   instead of mirroring the item widgets.
-* `itemPadding` now accepts any `EdgeInsetsGeometry`.
-* Several sizing fields (`itemSize`, `itemPadding`) are now nullable so that the
-  theme can supply them; the defaults are unchanged.
+* `itemPadding` now accepts any `EdgeInsetsGeometry` (it is deprecated, see
+  above).
+* `itemSize` and `itemPadding` are now nullable so that the theme can supply
+  them; the defaults are unchanged.
 * The example app was rebuilt from scratch.
 
 ## 4.0.1

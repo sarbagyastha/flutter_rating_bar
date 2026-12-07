@@ -63,6 +63,11 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    @Deprecated(
+      'Use itemSpacing for the gap between items, or wrap the bar in a '
+      'Padding for space around it. '
+      'This parameter will be removed in 6.0.0.',
+    )
     this.itemPadding,
     this.itemSpacing,
     this.separatorBuilder,
@@ -182,6 +187,11 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    @Deprecated(
+      'Use itemSpacing for the gap between items, or wrap the bar in a '
+      'Padding for space around it. '
+      'This parameter will be removed in 6.0.0.',
+    )
     this.itemPadding,
     this.itemSpacing,
     this.separatorBuilder,
@@ -288,6 +298,11 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    @Deprecated(
+      'Use itemSpacing for the gap between items, or wrap the bar in a '
+      'Padding for space around it. '
+      'This parameter will be removed in 6.0.0.',
+    )
     this.itemPadding,
     this.itemSpacing,
     this.separatorBuilder,
@@ -367,6 +382,11 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    @Deprecated(
+      'Use itemSpacing for the gap between items, or wrap the bar in a '
+      'Padding for space around it. '
+      'This parameter will be removed in 6.0.0.',
+    )
     this.itemPadding,
     this.itemSpacing,
     this.separatorBuilder,
@@ -451,6 +471,11 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    @Deprecated(
+      'Use itemSpacing for the gap between items, or wrap the bar in a '
+      'Padding for space around it. '
+      'This parameter will be removed in 6.0.0.',
+    )
     this.itemPadding,
     this.itemSpacing,
     this.separatorBuilder,
@@ -556,7 +581,16 @@ class RatingBar extends StatefulWidget {
   /// {@template flutterRatingBar.itemPadding}
   /// Padding around each item. Defaults to [RatingBarThemeData.itemPadding],
   /// then none.
+  ///
+  /// Deprecated: padding also adds space before the first and after the last
+  /// item. Use [itemSpacing] for the gap between items, and wrap the bar in a
+  /// `Padding` for space around it.
   /// {@endtemplate}
+  @Deprecated(
+    'Use itemSpacing for the gap between items, or wrap the bar in a '
+    'Padding for space around it. '
+    'This parameter will be removed in 6.0.0.',
+  )
   final EdgeInsetsGeometry? itemPadding;
 
   /// {@template flutterRatingBar.itemSpacing}

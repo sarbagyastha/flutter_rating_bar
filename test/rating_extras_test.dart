@@ -240,6 +240,36 @@ void main() {
   });
 
   group('Deprecated 4.x API', () {
+    testWidgets('itemPadding still pads items, from the bar or the theme', (
+      tester,
+    ) async {
+      double gap() =>
+          tester.getRect(items.at(1)).left - tester.getRect(items.at(0)).right;
+
+      await tester.pumpWidget(
+        host(
+          const RatingBar.icon(
+            IconData(0xe838),
+            itemSize: 20,
+            itemPadding: EdgeInsets.symmetric(horizontal: 3),
+          ),
+        ),
+      );
+      expect(gap(), 6);
+
+      await tester.pumpWidget(
+        host(
+          const RatingBarTheme(
+            data: RatingBarThemeData(
+              itemPadding: EdgeInsets.symmetric(horizontal: 5),
+            ),
+            child: RatingBar.icon(IconData(0xe838), itemSize: 20),
+          ),
+        ),
+      );
+      expect(gap(), 10);
+    });
+
     testWidgets('RatingWidget and ratingWidget still work', (tester) async {
       final updates = <double>[];
       await tester.pumpWidget(

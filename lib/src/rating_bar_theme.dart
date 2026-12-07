@@ -1,3 +1,6 @@
+// Keeps the deprecated itemPadding working until it is removed in 6.0.0.
+// ignore_for_file: deprecated_member_use_from_same_package
+
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
@@ -47,7 +50,12 @@ class const RatingBarThemeData({
   /// Width and height of each item.
   final double? itemSize,
 
-  /// Padding around each item.
+  /// Padding around each item. Deprecated: use [itemSpacing].
+  @Deprecated(
+    'Use itemSpacing for the gap between items, or wrap the bar in a '
+    'Padding for space around it. '
+    'This parameter will be removed in 6.0.0.',
+  )
   final EdgeInsetsGeometry? itemPadding,
 
   /// Space between items along the main axis.
@@ -113,6 +121,11 @@ class const RatingBarThemeData({
     double? unratedOpacity,
     RatingGlow? glowStyle,
     double? itemSize,
+    @Deprecated(
+      'Use itemSpacing for the gap between items, or wrap the bar in a '
+      'Padding for space around it. '
+      'This parameter will be removed in 6.0.0.',
+    )
     EdgeInsetsGeometry? itemPadding,
     double? itemSpacing,
     Color? focusColor,

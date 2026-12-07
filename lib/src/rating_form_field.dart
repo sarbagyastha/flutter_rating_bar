@@ -1,3 +1,6 @@
+// Forwards the deprecated itemPadding until it is removed in 6.0.0.
+// ignore_for_file: deprecated_member_use_from_same_package
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/src/rating_bar.dart';
 import 'package:flutter_rating_bar/src/rating_bar_theme.dart';
@@ -34,6 +37,11 @@ class RatingFormField extends FormField<double> {
     Color? color,
     int itemCount = 5,
     double? itemSize,
+    @Deprecated(
+      'Use itemSpacing for the gap between items, or wrap the bar in a '
+      'Padding for space around it. '
+      'This parameter will be removed in 6.0.0.',
+    )
     EdgeInsetsGeometry? itemPadding,
     double? itemSpacing,
     double minRating = 0,
