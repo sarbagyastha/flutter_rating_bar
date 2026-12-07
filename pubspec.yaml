@@ -1,12 +1,25 @@
 name: flutter_rating_bar
-description: A simple yet fully customizable ratingbar for flutter which also include a rating bar indicator, supporting any fraction of rating.
-version: 4.0.1
+description: >-
+  A fast, fully customizable rating bar for Flutter with fractional ratings,
+  custom items, icons and shapes, keyboard, hover, animation and form support.
+version: 5.0.0
 repository: https://github.com/sarbagyastha/flutter_rating_bar
+issue_tracker: https://github.com/sarbagyastha/flutter_rating_bar/issues
 homepage: https://sarbagyastha.com.np
+topics:
+  - rating
+  - widget
+  - ui
+  - stars
+  - review
+
+screenshots:
+  - description: Flutter Rating Bar banner.
+    path: rating_bar_banner.png
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-  flutter: '>=2.5.0'
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
@@ -15,4 +28,4 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^5.0.0+1
+  very_good_analysis: ^11.1.0

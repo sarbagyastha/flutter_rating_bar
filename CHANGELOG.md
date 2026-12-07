@@ -1,3 +1,66 @@
+## 5.0.0
+A from-scratch rewrite on modern Dart (primary constructors, records, patterns)
+focused on performance, with 4.x code still compiling.
+
+**Requirements**
+* Dart `^3.13.0`, Flutter `>=3.47.0`.
+* The package now only depends on the Flutter widgets layer (no Material), so it
+  works with `material_ui`, `cupertino_ui` or custom design systems.
+
+**Performance**
+* Each item is a single render object that reads the rating at paint time:
+  dragging, hovering and animating only repaint. No widgets are rebuilt and
+  `itemBuilder` is not called again.
+* One gesture detector per bar instead of one per item, no `Material` wrapper,
+  and layer reuse for clipping and color filters.
+* New `.icon` and `.shape` constructors paint glyphs directly without child
+  widgets.
+
+**New**
+* `RatingBar.icon`, `RatingBar.shape`, `RatingBarIndicator.icon` and
+  `RatingBarIndicator.shape`.
+* Controlled `rating` on `RatingBar`.
+* `stepSize` for any rating increment.
+* Keyboard support (arrow keys, Home, End) with a focus ring, plus `focusNode`,
+  `autofocus` and `focusColor`.
+* Hover preview with `onHover`, `hoverPreview` and `mouseCursor`.
+* Animated fill with `animationDuration` and `animationCurve` (bar and
+  indicator).
+* `enableFeedback` for haptics, plus `onRatingStart` and `onRatingEnd`.
+* `itemLabelBuilder` for tooltips, semantics and announcements.
+* `ratedColorBuilder` for value-based colors.
+* `unratedStyle` (`mask`, `grayscale`, `opacity`) and `unratedOpacity`.
+* `itemSpacing` and `runSpacing`.
+* `allowClear` and `clearOnAnyItem`.
+* Slider semantics with increase and decrease actions.
+* `RatingFormField`, `RatingSummary`, and `RatingBarTheme` with
+  `RatingBarThemeData`.
+
+**Fixes**
+* `updateOnDrag` reported a stale value.
+* Taps ignored vertical direction, RTL and padding when picking a half rating.
+* Drag ignored wrapped runs and spacing.
+* `maxRating` was not applied to taps.
+
+**Deprecated** (still working, removal planned for 6.0.0; `dart fix --apply`
+migrates the renames)
+* `RatingWidget` → `RatingItems`; `ratingWidget` → `items`.
+* `wrapAlignment` → `alignment`; `updateOnDrag` → `reportWhileDragging`.
+* `tapOnlyMode` → `enableDrag: false`; `ignoreGestures` → `onRatingUpdate: null`.
+* `glow`, `glowColor` and `glowRadius` → `glowStyle: RatingGlow(...)`.
+
+**Behavior changes**
+* `onRatingUpdate` is now optional; null makes the bar read-only.
+* Default colors no longer come from the Material theme. The unrated color
+  defaults to the `IconTheme` color at 38% opacity; use `RatingBarTheme` to
+  customize it.
+* In RTL, `RatingBarIndicator` fills from the right instead of mirroring the
+  item widgets.
+* `RatingBarIndicator.itemPadding` now accepts any `EdgeInsetsGeometry`.
+* Several sizing fields (`itemSize`, `itemPadding`) are now nullable so that the
+  theme can supply them; the defaults are unchanged.
+* The example app was rebuilt from scratch.
+
 ## 4.0.1
 * Cleaned up deprecation warnings.
 

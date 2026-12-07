@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          flutter pub get
+          flutter pub get --directory example
+          flutter pub get --directory test_fixes
+
+      - name: Format
+        run: dart format --set-exit-if-changed lib test example/lib example/test
+
+      - name: Analyze
+        run: |
+          flutter analyze
+          flutter analyze example
+
+      - name: Test
+        run: |
+          flutter test
+          flutter test example
+
+      - name: Data-driven fixes
+        run: dart fix --compare-to-golden test_fixes
+
+      - name: Publish dry run
+        run: flutter pub publish --dry-run

@@ -1,145 +1,207 @@
-![FLUTTER RATING BAR](rating_bar_banner.png)
+![FLUTTER RATING BAR](https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/rating_bar_banner.png)
 
-[![Pub](https://img.shields.io/pub/v/flutter_rating_bar.svg)](https://pub.dartlang.org/packages/flutter_rating_bar) 
-[![License](https://img.shields.io/badge/licence-MIT-orange.svg)](https://github.com/sarbagyastha/flutter_rating_bar/blob/master/LICENSE)
+[![Pub](https://img.shields.io/pub/v/flutter_rating_bar.svg)](https://pub.dev/packages/flutter_rating_bar)
+[![License](https://img.shields.io/badge/licence-MIT-orange.svg)](https://github.com/sarbagyastha/flutter_rating_bar/blob/main/LICENSE)
 [![Web Demo](https://img.shields.io/badge/Web-Demo-blueviolet.svg)](https://sarbagyastha.com.np/flutter_rating_bar/)
-[![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/sarbagyastha/flutter_rating_bar.svg)](https://github.com/sarbagyastha/flutter_rating_bar)
 [![GitHub stars](https://img.shields.io/github/stars/sarbagyastha/flutter_rating_bar.svg?style=social)](https://github.com/sarbagyastha/flutter_rating_bar)
 
+A fast, fully customizable rating bar for Flutter, with a read-only indicator
+that supports any fractional rating.
 
-A simple yet fully customizable rating bar for flutter which also include a rating bar indicator, supporting any fraction of rating.
+![DEMO](https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/flutter_rating_bar.gif)
 
-![DEMO](flutter_rating_bar.gif) 
+## Features
 
-## Salient Features
-- Set minimum and maximum rating
-- Any widgets can be used as as rating bar/indicator items
-- Different widgets can be used in same rating bar as per position
-- Supports vertical layout
-- Glows on interaction
-- Supports RTL mode
+- Tap, drag, **hover preview** and **keyboard** (arrow keys, Home, End) input
+- Any widget, an **icon**, a **shape** (such as `StarBorder`) or separate
+  full/half/empty widgets as items
+- Whole, half or **any step size** (0.1, 0.25, …), with min and max ratings
+- **Controlled** or uncontrolled values, with optional **animated** fill
+- Unrated styles: **mask**, **grayscale** (for emoji and images) or
+  **opacity**, plus value-based colors
+- **Labels** for tooltips, semantics and screen reader announcements
+- `RatingFormField` for `Form` validation and `RatingSummary` for app-store
+  style breakdowns
+- Horizontal or vertical, LTR or RTL, wrapping with spacing
+- `RatingBarTheme` for app-wide defaults
+- Only depends on the Flutter widgets layer, so it works with Material,
+  Cupertino or a custom design system
+
+### Performance
+
+Each item is a single render object that reads the rating at paint time.
+Dragging, hovering and animating only **repaint**: no widget is rebuilt and
+`itemBuilder` is not called again. The whole bar shares one gesture detector,
+and `.icon` and `.shape` items are painted directly without child widgets.
 
 #### [Web Demo](https://sarbagyastha.com.np/flutter_rating_bar/)
 
-
 ## Usage
 
-#### Using Flutter Rating Bar
-Rating Bar can be used in three ways.
+### Icons and shapes (fastest)
 
-###### First Way:
-Using `RatingBar.builder()`
-
-![First Way](images/mode1.jpg) 
 ```dart
-RatingBar.builder(
-   initialRating: 3,
-   minRating: 1,
-   direction: Axis.horizontal,
-   allowHalfRating: true,
-   itemCount: 5,
-   itemPadding: EdgeInsets.symmetric(horizontal: 4.0),
-   itemBuilder: (context, _) => Icon(
-     Icons.star,
-     color: Colors.amber,
-   ),
-   onRatingUpdate: (rating) {
-     print(rating);
-   },
-);
+RatingBar.icon(
+  Icons.star_rounded,
+  initialRating: 3,
+  allowHalfRating: true,
+  onRatingUpdate: (rating) => print(rating),
+)
+
+RatingBar.shape(
+  const StarBorder(innerRadiusRatio: 0.45, pointRounding: 0.2),
+  color: Colors.amber,
+  onRatingUpdate: (rating) => print(rating),
+)
 ```
 
-###### Second Way:
-Using `RatingBar()`
+### Any widget per item
 
-![Second Way](images/mode2.jpg) 
+![Builder](https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/images/mode1.jpg)
+
+```dart
+RatingBar.builder(
+  initialRating: 3,
+  minRating: 1,
+  allowHalfRating: true,
+  itemPadding: const EdgeInsets.symmetric(horizontal: 4),
+  itemBuilder: (context, _) => const Icon(Icons.star, color: Colors.amber),
+  onRatingUpdate: (rating) => print(rating),
+)
+```
+
+Different widgets per position work too:
+
+![Per index](https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/images/mode3.jpg)
+
+```dart
+RatingBar.builder(
+  initialRating: 3,
+  unratedStyle: RatingUnratedStyle.grayscale, // keeps multi-color items
+  itemBuilder: (context, index) => switch (index) {
+    0 => const Icon(Icons.sentiment_very_dissatisfied, color: Colors.red),
+    1 => const Icon(Icons.sentiment_dissatisfied, color: Colors.redAccent),
+    2 => const Icon(Icons.sentiment_neutral, color: Colors.amber),
+    3 => const Icon(Icons.sentiment_satisfied, color: Colors.lightGreen),
+    _ => const Icon(Icons.sentiment_very_satisfied, color: Colors.green),
+  },
+  onRatingUpdate: (rating) => print(rating),
+)
+```
+
+### Full, half and empty widgets
+
+![Items](https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/images/mode2.jpg)
+
 ```dart
 RatingBar(
-   initialRating: 3,
-   direction: Axis.horizontal,
-   allowHalfRating: true,
-   itemCount: 5,
-   ratingWidget: RatingWidget(
-     full: _image('assets/heart.png'),
-     half: _image('assets/heart_half.png'),
-     empty: _image('assets/heart_border.png'),
-   ),
-   itemPadding: EdgeInsets.symmetric(horizontal: 4.0),
-   onRatingUpdate: (rating) {
-     print(rating);
-   },
-);
-```
-Heart Icons are [Available Here](https://github.com/sarbagyastha/flutter_rating_bar/tree/master/example/assets).
-
-###### Third Way:
-Using `RatingBar.builder()` with index
-
-![Third Way](images/mode3.jpg) 
-```dart
-RatingBar.builder(
-    initialRating: 3,
-    itemCount: 5,
-    itemBuilder: (context, index) {
-       switch (index) {
-          case 0:
-             return Icon(
-                Icons.sentiment_very_dissatisfied,
-                color: Colors.red,
-             );
-          case 1:
-             return Icon(
-                Icons.sentiment_dissatisfied,
-                color: Colors.redAccent,
-             );
-          case 2:
-             return Icon(
-                Icons.sentiment_neutral,
-                color: Colors.amber,
-             );
-          case 3:
-             return Icon(
-                Icons.sentiment_satisfied,
-                color: Colors.lightGreen,
-             );
-          case 4:
-              return Icon(
-                Icons.sentiment_very_satisfied,
-                color: Colors.green,
-              );
-       }
-    },
-    onRatingUpdate: (rating) {
-      print(rating);
-    },
-;
+  initialRating: 3,
+  allowHalfRating: true,
+  items: RatingItems(
+    full: Image.asset('assets/heart.png'),
+    half: Image.asset('assets/heart_half.png'),
+    empty: Image.asset('assets/heart_border.png'),
+  ),
+  onRatingUpdate: (rating) => print(rating),
+)
 ```
 
-#### Using Flutter Rating Bar Indicator
+Heart icons are [available here](https://github.com/sarbagyastha/flutter_rating_bar/tree/main/example/assets).
 
-![Indicator](images/indicator.jpg) 
+### Controlled value, steps, animation, labels
+
 ```dart
-RatingBarIndicator(
-    rating: 2.75,
-    itemBuilder: (context, index) => Icon(
-         Icons.star,
-         color: Colors.amber,
+RatingBar.icon(
+  Icons.star_rounded,
+  rating: _rating, // the parent owns the value
+  stepSize: 0.25,
+  animationDuration: const Duration(milliseconds: 300),
+  enableFeedback: true,
+  itemLabelBuilder: (index) => const ['Bad', 'Poor', 'Okay', 'Good', 'Great'][index],
+  ratedColorBuilder: (rating) => rating < 3 ? Colors.red : Colors.green,
+  onHover: (rating) => setState(() => _preview = rating),
+  onRatingUpdate: (rating) => setState(() => _rating = rating),
+)
+```
+
+Leave `onRatingUpdate` null for a read-only bar.
+
+### Indicator
+
+![Indicator](https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/images/indicator.jpg)
+
+```dart
+RatingBarIndicator.icon(
+  Icons.star,
+  rating: 2.75,
+  itemSize: 50,
+  direction: Axis.vertical,
+)
+```
+
+Pass `physics` (for example `BouncingScrollPhysics()`) to make a long
+indicator scrollable.
+
+### Forms
+
+```dart
+Form(
+  key: _formKey,
+  child: RatingFormField(
+    validator: (value) => (value ?? 0) < 1 ? 'Please rate us' : null,
+    onSaved: (value) => _rating = value,
+  ),
+)
+```
+
+### Summary
+
+```dart
+RatingSummary(counts: {5: 812, 4: 240, 3: 80, 2: 30, 1: 42})
+```
+
+### Theme
+
+```dart
+MaterialApp(
+  builder: (context, child) => RatingBarTheme(
+    data: const RatingBarThemeData(
+      ratedColor: Colors.amber,
+      itemSize: 32,
+      animationDuration: Duration(milliseconds: 250),
     ),
-    itemCount: 5,
-    itemSize: 50.0,
-    direction: Axis.vertical,
-),
+    child: child!,
+  ),
+)
 ```
 
-#### Vertical Mode
-![Vertical](images/vertical.jpg) 
+## Migrating to 5.0
 
-In order to make the indicator scrollable, just use 'physics' property as in the [example](https://github.com/sarbagyastha/flutter_rating_bar/blob/master/example/lib/main.dart).
+5.0 needs Dart 3.13 and Flutter 3.47 or later. Existing 4.x code still
+compiles: renamed APIs are deprecated, not removed. Run `dart fix --apply` to
+migrate most of them automatically.
+
+| 4.x | 5.0 |
+| --- | --- |
+| `RatingWidget(...)` | `RatingItems(...)` (`dart fix`) |
+| `ratingWidget:` | `items:` (`dart fix`) |
+| `wrapAlignment:` | `alignment:` (`dart fix`) |
+| `updateOnDrag:` | `reportWhileDragging:` (`dart fix`) |
+| `tapOnlyMode: true` | `enableDrag: false` |
+| `ignoreGestures: true` | `onRatingUpdate: null` |
+| `glow: false` | `glowStyle: RatingGlow.none` |
+| `glowColor:`, `glowRadius:` | `glowStyle: RatingGlow(color: ..., radius: ...)` |
+
+Default colors no longer come from the Material `Theme`. The unrated color
+defaults to the ambient `IconTheme` color at 38% opacity, and the glow uses
+the item color. Use `RatingBarTheme`, or pass the colors, to restore your
+previous look.
 
 ## Info
-To know more about the available properties, head on to [api docs](https://pub.dartlang.org/documentation/flutter_rating_bar/latest/flutter_rating_bar/flutter_rating_bar-library.html).
 
-Feel Free to request any missing features or report issues [here](https://github.com/sarbagyastha/flutter_rating_bar/issues).
+See the [API docs](https://pub.dev/documentation/flutter_rating_bar/latest/)
+for every property. Request features or report issues
+[here](https://github.com/sarbagyastha/flutter_rating_bar/issues).
 
 ## License
 
