@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/src/internal/rating_math.dart';
+import 'package:flutter_rating_bar/src/rating_fill_mode.dart';
 import 'package:flutter_rating_bar/src/rating_glow.dart';
 import 'package:flutter_rating_bar/src/rating_unrated_style.dart';
 import 'package:material_ui/material_ui.dart'
@@ -140,14 +141,15 @@ class RatingItemRegistry {
 class const RatingItem({
   required final int index,
   required final ValueListenable<double> rating,
-  required final double size,
+  required final Size size,
   required final TextDirection textDirection,
   required final Color unratedColor,
   super.children,
-  final RatingUnratedStyle unratedStyle = RatingUnratedStyle.mask,
+  final RatingUnratedStyle unratedStyle = .mask,
   final double unratedOpacity = 0.3,
+  final RatingFillMode fillMode = .cumulative,
   final ValueListenable<double>? glowAnimation,
-  final RatingGlow glow = RatingGlow.none,
+  final RatingGlow glow = .none,
   final Color? glowColor,
   final RatingColorBuilder? ratedColorBuilder,
   final RatingGlyph? glyph,
@@ -175,6 +177,7 @@ class const RatingItem({
     unratedColor: unratedColor,
     unratedStyle: unratedStyle,
     unratedOpacity: unratedOpacity,
+    fillMode: fillMode,
     glowAnimation: glowAnimation,
     glow: glow,
     glowColor: glowColor,
@@ -198,6 +201,7 @@ class const RatingItem({
       ..unratedColor = unratedColor
       ..unratedStyle = unratedStyle
       ..unratedOpacity = unratedOpacity
+      ..fillMode = fillMode
       ..glowAnimation = glowAnimation
       ..glow = glow
       ..glowColor = glowColor
@@ -318,6 +322,7 @@ class RenderRatingItem extends RenderBox
     required this._unratedOpacity,
     required this._glow,
     required this._mirrorHalf,
+    this._fillMode = RatingFillMode.cumulative,
     this._glowAnimation,
     this._glowColor,
     this._ratedColorBuilder,
@@ -367,9 +372,9 @@ class RenderRatingItem extends RenderBox
   }
 
   /// Width and height of the item.
-  double get itemSize => _itemSize;
-  double _itemSize;
-  set itemSize(double value) {
+  Size get itemSize => _itemSize;
+  Size _itemSize;
+  set itemSize(Size value) {
     if (_itemSize == value) return;
     _itemSize = value;
     markNeedsLayout();
@@ -409,6 +414,15 @@ class RenderRatingItem extends RenderBox
   set unratedOpacity(double value) {
     if (_unratedOpacity == value) return;
     _unratedOpacity = value;
+    markNeedsPaint();
+  }
+
+  /// Which items the rating fills.
+  RatingFillMode get fillMode => _fillMode;
+  RatingFillMode _fillMode;
+  set fillMode(RatingFillMode value) {
+    if (_fillMode == value) return;
+    _fillMode = value;
     markNeedsPaint();
   }
 
@@ -581,24 +595,24 @@ class RenderRatingItem extends RenderBox
       childCount == 1 || childCount == 2 || (childCount == 3 && _canGlow);
 
   @override
-  double computeMinIntrinsicWidth(double height) => _itemSize;
+  double computeMinIntrinsicWidth(double height) => _itemSize.width;
 
   @override
-  double computeMaxIntrinsicWidth(double height) => _itemSize;
+  double computeMaxIntrinsicWidth(double height) => _itemSize.width;
 
   @override
-  double computeMinIntrinsicHeight(double width) => _itemSize;
+  double computeMinIntrinsicHeight(double width) => _itemSize.height;
 
   @override
-  double computeMaxIntrinsicHeight(double width) => _itemSize;
+  double computeMaxIntrinsicHeight(double width) => _itemSize.height;
 
   @override
   Size computeDryLayout(covariant BoxConstraints constraints) =>
-      constraints.constrain(Size.square(_itemSize));
+      constraints.constrain(_itemSize);
 
   @override
   void performLayout() {
-    size = constraints.constrain(Size.square(_itemSize));
+    size = constraints.constrain(_itemSize);
     var child = firstChild;
     while (child != null) {
       child.layout(const BoxConstraints(), parentUsesSize: true);
@@ -650,8 +664,10 @@ class RenderRatingItem extends RenderBox
   }
 
   /// The current fill of this item, within `[0, 1]`.
-  double get fill => (_fillAnimation?.value ?? itemFill(_rating.value, _index))
-      .clamp(0.0, 1.0);
+  double get fill =>
+      (_fillAnimation?.value ??
+              itemFill(_rating.value, _index, mode: _fillMode))
+          .clamp(0.0, 1.0);
 
   double get _scale {
     final scale = _scaleAnimation?.value ?? 1;
@@ -877,12 +893,19 @@ class RenderRatingItem extends RenderBox
         empty == null && _unratedStyle == RatingUnratedStyle.opacity
         ? (_unratedOpacity.clamp(0.0, 1.0) * 255).round()
         : null;
+    // A separate empty child is still shown: it was asked for explicitly.
+    final hideUnrated =
+        empty == null && _unratedStyle == RatingUnratedStyle.hidden;
 
     if (fill >= 1 - _epsilon) {
       _unrated.clear();
       _paintRegion(context, offset, child, _rated, filter: ratedFilter);
     } else if (fill <= _epsilon) {
       _rated.clear();
+      if (hideUnrated) {
+        _unrated.clear();
+        return;
+      }
       _paintRegion(
         context,
         offset,
@@ -901,6 +924,10 @@ class RenderRatingItem extends RenderBox
         clip: rated,
         filter: ratedFilter,
       );
+      if (hideUnrated) {
+        _unrated.clear();
+        return;
+      }
       _paintRegion(
         context,
         offset,
@@ -1014,18 +1041,20 @@ class RenderRatingItem extends RenderBox
       ),
     };
 
+    final hideUnrated = _unratedStyle == RatingUnratedStyle.hidden;
     if (fill >= 1 - _epsilon) {
       draw(ratedColor, _ratedIcon);
     } else if (fill <= _epsilon) {
-      draw(unratedColor, _unratedIcon);
+      if (!hideUnrated) draw(unratedColor, _unratedIcon);
     } else {
       final (rated, unrated) = _split(rect, fill);
       canvas
         ..save()
         ..clipRect(rated);
       draw(ratedColor, _ratedIcon);
+      canvas.restore();
+      if (hideUnrated) return;
       canvas
-        ..restore()
         ..save()
         ..clipRect(unrated);
       draw(unratedColor, _unratedIcon);
@@ -1083,8 +1112,13 @@ class RenderRatingItem extends RenderBox
     };
     _shapePathSize = size;
     _shapePathProgress = progress;
+    // Shapes keep their aspect ratio: a square, centered in the item.
     return _shapePath = border.getOuterPath(
-      Offset.zero & size,
+      Rect.fromCenter(
+        center: size.center(Offset.zero),
+        width: size.shortestSide,
+        height: size.shortestSide,
+      ),
       textDirection: _textDirection,
     );
   }
@@ -1103,7 +1137,8 @@ class RenderRatingItem extends RenderBox
     properties
       ..add(IntProperty('index', _index))
       ..add(DoubleProperty('fill', fill))
-      ..add(DoubleProperty('itemSize', _itemSize))
+      ..add(DiagnosticsProperty<Size>('itemSize', _itemSize))
+      ..add(EnumProperty('fillMode', _fillMode))
       ..add(EnumProperty('textDirection', _textDirection))
       ..add(EnumProperty('unratedStyle', _unratedStyle));
   }

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_rating_bar/src/rating_fill_mode.dart';
 
 /// Hit information for a single rendered rating item, expressed in that
 /// item's local coordinate space.
@@ -112,7 +113,16 @@ double stepValue({
 }) => clampRating(roundToStep(current + delta, step), min, max);
 
 /// The fill (0..1) of item [index] for the given [rating].
-double itemFill(double rating, int index) => (rating - index).clamp(0.0, 1.0);
+///
+/// In [RatingFillMode.single] only the item the rating falls in, the one
+/// covering `(index, index + 1]`, is filled.
+double itemFill(double rating, int index, {RatingFillMode mode = .cumulative}) {
+  final fill = (rating - index).clamp(0.0, 1.0);
+  return switch (mode) {
+    .cumulative => fill,
+    .single => normalizeRating(rating).ceil() - 1 == index ? fill : 0.0,
+  };
+}
 
 /// Formats a rating for display and semantics: `3`, `3.5`, `3.25`.
 String formatRating(double value) {

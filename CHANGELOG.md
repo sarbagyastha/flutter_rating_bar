@@ -69,6 +69,15 @@ compiling.
 * `emptyItemBuilder` on `RatingBar.builder`: a separate widget for the
   unrated part of each item.
 * `allowClear` and `clearOnAnyItem`.
+* `fillMode: RatingFillMode.single` fills only the item the rating falls in,
+  for scales where each item is a choice, such as mood faces
+  ([#69](https://github.com/sarbagyastha/flutter_rating_bar/issues/69)).
+* `RatingUnratedStyle.hidden` paints only the rated part; hidden items keep
+  their space and still take taps
+  ([#72](https://github.com/sarbagyastha/flutter_rating_bar/issues/72)).
+* `itemExtent` (a `Size`) for items that are not square; `itemSize` stays a
+  number for square items
+  ([#55](https://github.com/sarbagyastha/flutter_rating_bar/issues/55)).
 * Slider semantics with increase and decrease actions.
 * `RatingFormField`, `RatingSummary` (with Material `LinearProgressIndicator`
   bars and `TextTheme` styles), and `RatingBarTheme` with

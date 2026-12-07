@@ -374,7 +374,7 @@ void main() {
         ),
       );
       expect(item(tester, 0).fillAnimation, isNotNull);
-      expect(item(tester, 0).itemSize, 30);
+      expect(item(tester, 0).itemSize, const Size.square(30));
     });
 
     testWidgets('RatingBarTheme wins over the ThemeData extension', (
@@ -389,7 +389,7 @@ void main() {
           ),
         ),
       );
-      expect(item(tester, 0).itemSize, 20);
+      expect(item(tester, 0).itemSize, const Size.square(20));
       expect(tester.widget<Wrap>(find.byType(Wrap)).spacing, 7);
     });
 

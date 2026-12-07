@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_rating_bar/src/internal/rating_math.dart';
+import 'package:flutter_rating_bar/src/rating_fill_mode.dart';
 
 /// Drives the per-item springs of a rating bar in expressive mode.
 ///
@@ -28,6 +29,7 @@ class RatingItemAnimator {
     bool morph = false,
     bool bounce = false,
     this._reduceMotion = false,
+    this._fillMode = .cumulative,
   }) : _vsync = vsync,
        _rating = rating,
        _lastValue = rating.value {
@@ -73,6 +75,15 @@ class RatingItemAnimator {
     if (_reduceMotion == value) return;
     _reduceMotion = value;
     if (value) _settleAll();
+  }
+
+  /// Which items the rating fills.
+  RatingFillMode get fillMode => _fillMode;
+  RatingFillMode _fillMode;
+  set fillMode(RatingFillMode value) {
+    if (_fillMode == value) return;
+    _fillMode = value;
+    _retarget(_rating.value);
   }
 
   /// The number of items.
@@ -163,28 +174,35 @@ class RatingItemAnimator {
       _targets.removeLast();
     }
     for (var i = _fill.length; i < count; i++) {
-      final target = itemFill(value, i);
+      final target = _fillOf(value, i);
       _targets.add(target);
       _fill.add(_controller(target));
     }
     _pending.removeWhere((index, _) => index >= count);
   }
 
+  double _fillOf(double value, int index) =>
+      itemFill(value, index, mode: _fillMode);
+
   void _onRating() {
     final value = _rating.value;
     final rising = value >= _lastValue;
     _lastValue = value;
+    _retarget(value, rising: rising);
+  }
 
+  /// Springs every item whose fill for [value] differs from its target.
+  void _retarget(double value, {bool rising = true}) {
     final changed = <int>[
       for (var i = 0; i < itemCount; i++)
-        if (itemFill(value, i) != _targets[i]) i,
+        if (_fillOf(value, i) != _targets[i]) i,
     ];
     if (changed.isEmpty) return;
     final ordered = rising ? changed : changed.reversed.toList();
 
     for (var rank = 0; rank < ordered.length; rank++) {
       final index = ordered[rank];
-      _targets[index] = itemFill(value, index);
+      _targets[index] = _fillOf(value, index);
       final delay = staggerDelay * rank;
       if (_reduceMotion) {
         _pending.remove(index);

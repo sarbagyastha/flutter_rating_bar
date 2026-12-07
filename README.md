@@ -200,6 +200,22 @@ RatingBar.builder(
 )
 ```
 
+Each face a choice of its own? `fillMode: RatingFillMode.single` lights only
+the picked item instead of every item up to it.
+
+```dart
+const moods = ['angry', 'sad', 'meh', 'happy', 'thrilled'];
+
+RatingBar.builder(
+  fillMode: RatingFillMode.single, // 🙂 alone, not 😡😕😐🙂
+  unratedStyle: RatingUnratedStyle.grayscale,
+  itemLabelBuilder: (index) => moods[index],
+  itemBuilder: (context, index) => Text(['😡', '😕', '😐', '🙂', '😍'][index]),
+  // Ratings start at 1, so the picked item is rating - 1.
+  onRatingUpdate: (rating) => print(moods[rating.toInt() - 1]),
+)
+```
+
 Want your own empty look instead of a tinted copy? Add `emptyItemBuilder`;
 a partly rated item shows both, split at the fill. Put anything between items
 with `separatorBuilder`.
@@ -498,6 +514,33 @@ steps. Read-only bars show any fraction out of the box.
 
 Use `unratedStyle: RatingUnratedStyle.grayscale` to keep multi-color items
 recognizable, or `.opacity` to fade them.
+
+</details>
+
+<details>
+<summary><b>How do I hide the unrated items?</b></summary>
+
+`unratedStyle: RatingUnratedStyle.hidden` paints only the rated part. Hidden
+items keep their space, so a rating of 3 out of 5 shows three stars and taps
+still reach the other two.
+
+</details>
+
+<details>
+<summary><b>Can items be wider than they are tall?</b></summary>
+
+Yes: `itemExtent: Size(40, 16)` overrides the square `itemSize`, for pills,
+bars or other wide widgets. Icons and shapes stay square and centered.
+
+</details>
+
+<details>
+<summary><b>Can a rating map to text or enum values?</b></summary>
+
+Ratings are doubles, so index into your own list:
+`values[rating.toInt() - 1]`. Add `itemLabelBuilder` to show the same names
+as tooltips and to announce them to screen readers, and
+`fillMode: RatingFillMode.single` if only the chosen item should light up.
 
 </details>
 

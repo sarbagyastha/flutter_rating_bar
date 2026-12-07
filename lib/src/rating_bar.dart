@@ -15,6 +15,7 @@ import 'package:flutter_rating_bar/src/internal/rating_math.dart';
 import 'package:flutter_rating_bar/src/internal/rating_style.dart';
 import 'package:flutter_rating_bar/src/internal/rating_value_animator.dart';
 import 'package:flutter_rating_bar/src/rating_bar_theme.dart';
+import 'package:flutter_rating_bar/src/rating_fill_mode.dart';
 import 'package:flutter_rating_bar/src/rating_glow.dart';
 import 'package:flutter_rating_bar/src/rating_items.dart';
 import 'package:flutter_rating_bar/src/rating_motion_scheme.dart';
@@ -63,6 +64,7 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    this.itemExtent,
     @Deprecated(
       'Use itemSpacing for the gap between items, or wrap the bar in a '
       'Padding for space around it. '
@@ -85,6 +87,7 @@ class RatingBar extends StatefulWidget {
     this.unratedColor,
     this.unratedStyle,
     this.unratedOpacity,
+    this.fillMode,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
     this.semanticLabel,
@@ -187,6 +190,7 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    this.itemExtent,
     @Deprecated(
       'Use itemSpacing for the gap between items, or wrap the bar in a '
       'Padding for space around it. '
@@ -209,6 +213,7 @@ class RatingBar extends StatefulWidget {
     this.unratedColor,
     this.unratedStyle,
     this.unratedOpacity,
+    this.fillMode,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
     this.semanticLabel,
@@ -298,6 +303,7 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    this.itemExtent,
     @Deprecated(
       'Use itemSpacing for the gap between items, or wrap the bar in a '
       'Padding for space around it. '
@@ -320,6 +326,7 @@ class RatingBar extends StatefulWidget {
     this.unratedColor,
     this.unratedStyle,
     this.unratedOpacity,
+    this.fillMode,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
     this.semanticLabel,
@@ -382,6 +389,7 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    this.itemExtent,
     @Deprecated(
       'Use itemSpacing for the gap between items, or wrap the bar in a '
       'Padding for space around it. '
@@ -404,6 +412,7 @@ class RatingBar extends StatefulWidget {
     this.unratedColor,
     this.unratedStyle,
     this.unratedOpacity,
+    this.fillMode,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
     this.semanticLabel,
@@ -471,6 +480,7 @@ class RatingBar extends StatefulWidget {
     this.maxRating,
     this.itemCount = 5,
     this.itemSize,
+    this.itemExtent,
     @Deprecated(
       'Use itemSpacing for the gap between items, or wrap the bar in a '
       'Padding for space around it. '
@@ -493,6 +503,7 @@ class RatingBar extends StatefulWidget {
     this.unratedColor,
     this.unratedStyle,
     this.unratedOpacity,
+    this.fillMode,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
     this.semanticLabel,
@@ -577,6 +588,16 @@ class RatingBar extends StatefulWidget {
   /// Defaults to [RatingBarThemeData.itemSize], then 40.
   /// {@endtemplate}
   final double? itemSize;
+
+  /// {@template flutterRatingBar.itemExtent}
+  /// Width and height of each item, for items that are not square, such as
+  /// pills. Wins over [itemSize].
+  ///
+  /// Defaults to [RatingBarThemeData.itemExtent], then a square of
+  /// [itemSize]. Icons and shapes keep their aspect ratio and are centered;
+  /// widgets are scaled to fit.
+  /// {@endtemplate}
+  final Size? itemExtent;
 
   /// {@template flutterRatingBar.itemPadding}
   /// Padding around each item. Defaults to [RatingBarThemeData.itemPadding],
@@ -677,6 +698,16 @@ class RatingBar extends StatefulWidget {
   /// Opacity used by [RatingUnratedStyle.opacity]. Defaults to 0.3.
   /// {@endtemplate}
   final double? unratedOpacity;
+
+  /// {@template flutterRatingBar.fillMode}
+  /// Which items the rating fills: every item up to it
+  /// ([RatingFillMode.cumulative], the default) or only the item it falls in
+  /// ([RatingFillMode.single]), for scales such as mood faces.
+  ///
+  /// Defaults to [RatingBarThemeData.fillMode], then
+  /// [RatingFillMode.cumulative].
+  /// {@endtemplate}
+  final RatingFillMode? fillMode;
 
   /// {@template flutterRatingBar.ratedColorBuilder}
   /// Picks the rated color from the current rating, for example red for low
@@ -855,6 +886,7 @@ class RatingBar extends StatefulWidget {
       ..add(DoubleProperty('initialRating', initialRating, defaultValue: 0))
       ..add(IntProperty('itemCount', itemCount, defaultValue: 5))
       ..add(DoubleProperty('stepSize', stepSize, defaultValue: null))
+      ..add(EnumProperty('fillMode', fillMode, defaultValue: null))
       ..add(EnumProperty('direction', direction, defaultValue: Axis.horizontal))
       ..add(
         FlagProperty('interactive', value: interactive, ifFalse: 'read-only'),
@@ -966,6 +998,9 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
 
   bool get _isMorph => widget._morphRated != null;
 
+  RatingFillMode get _fillMode =>
+      widget.fillMode ?? _theme.fillMode ?? RatingFillMode.cumulative;
+
   bool get _expressive => _motionScheme != null;
 
   // In expressive mode the per-item springs animate; the value jumps.
@@ -1016,6 +1051,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
         morph: _isMorph,
         bounce: bounce,
         reduceMotion: _reduceMotion,
+        fillMode: _fillMode,
       );
     } else {
       items
@@ -1025,7 +1061,8 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
         ..reduceMotion = _reduceMotion
         ..itemCount = widget.itemCount
         ..morph = _isMorph
-        ..bounce = bounce;
+        ..bounce = bounce
+        ..fillMode = _fillMode;
     }
   }
 
@@ -1346,7 +1383,15 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
         widget._color ??
         _theme.ratedColor ??
         (style.expressive ? style.ratedColor : null);
-    final itemSize = widget.itemSize ?? _theme.itemSize ?? 40;
+    // An explicit square size wins over a themed extent, and vice versa.
+    final itemSize =
+        widget.itemExtent ??
+        (widget.itemSize == null ? _theme.itemExtent : null) ??
+        Size.square(widget.itemSize ?? _theme.itemSize ?? 40);
+    assert(
+      itemSize.width > 0 && itemSize.height > 0,
+      'itemExtent must be positive.',
+    );
     final padding = widget.itemPadding ?? _theme.itemPadding;
     final unratedColor =
         widget.unratedColor ?? _theme.unratedColor ?? style.unratedColor;
@@ -1380,6 +1425,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
             unratedColor: unratedColor,
             unratedStyle: unratedStyle,
             unratedOpacity: unratedOpacity,
+            fillMode: _fillMode,
             glowAnimation: interactive ? _glow : null,
             glow: glow,
             glowColor: ratedColor ?? (glyph == null ? iconColor : null),

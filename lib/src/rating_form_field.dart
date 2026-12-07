@@ -4,6 +4,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/src/rating_bar.dart';
 import 'package:flutter_rating_bar/src/rating_bar_theme.dart';
+import 'package:flutter_rating_bar/src/rating_fill_mode.dart';
 import 'package:flutter_rating_bar/src/rating_unrated_style.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 
@@ -37,6 +38,7 @@ class RatingFormField extends FormField<double> {
     Color? color,
     int itemCount = 5,
     double? itemSize,
+    Size? itemExtent,
     @Deprecated(
       'Use itemSpacing for the gap between items, or wrap the bar in a '
       'Padding for space around it. '
@@ -50,6 +52,7 @@ class RatingFormField extends FormField<double> {
     double? stepSize,
     Color? unratedColor,
     RatingUnratedStyle? unratedStyle,
+    RatingFillMode? fillMode,
     Color Function(double rating)? ratedColorBuilder,
     RatingLabelBuilder? itemLabelBuilder,
     Duration? animationDuration,
@@ -73,6 +76,7 @@ class RatingFormField extends FormField<double> {
                    onRatingUpdate: enabled ? onRatingUpdate : null,
                    itemCount: itemCount,
                    itemSize: itemSize,
+                   itemExtent: itemExtent,
                    itemPadding: itemPadding,
                    itemSpacing: itemSpacing,
                    minRating: minRating,
@@ -81,6 +85,7 @@ class RatingFormField extends FormField<double> {
                    stepSize: stepSize,
                    unratedColor: unratedColor,
                    unratedStyle: unratedStyle,
+                   fillMode: fillMode,
                    ratedColorBuilder: ratedColorBuilder,
                    itemLabelBuilder: itemLabelBuilder,
                    animationDuration: animationDuration,
@@ -93,6 +98,7 @@ class RatingFormField extends FormField<double> {
                    onRatingUpdate: enabled ? onRatingUpdate : null,
                    itemCount: itemCount,
                    itemSize: itemSize,
+                   itemExtent: itemExtent,
                    itemPadding: itemPadding,
                    itemSpacing: itemSpacing,
                    minRating: minRating,
@@ -101,6 +107,7 @@ class RatingFormField extends FormField<double> {
                    stepSize: stepSize,
                    unratedColor: unratedColor,
                    unratedStyle: unratedStyle,
+                   fillMode: fillMode,
                    ratedColorBuilder: ratedColorBuilder,
                    itemLabelBuilder: itemLabelBuilder,
                    animationDuration: animationDuration,

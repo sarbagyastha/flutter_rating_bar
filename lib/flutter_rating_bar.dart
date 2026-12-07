@@ -16,6 +16,7 @@ export 'package:material_ui/material_ui.dart'
 export 'src/rating_bar.dart';
 export 'src/rating_bar_indicator.dart';
 export 'src/rating_bar_theme.dart';
+export 'src/rating_fill_mode.dart';
 export 'src/rating_form_field.dart';
 export 'src/rating_glow.dart';
 export 'src/rating_items.dart';

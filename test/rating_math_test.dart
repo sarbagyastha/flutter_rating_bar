@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/src/internal/rating_math.dart';
+import 'package:flutter_rating_bar/src/rating_fill_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -150,6 +151,16 @@ void main() {
     expect(itemFill(3.3, 2), 1);
     expect(itemFill(3.3, 3), closeTo(0.3, 1e-9));
     expect(itemFill(3.3, 4), 0);
+  });
+
+  test('itemFill in single mode fills only the item the rating is in', () {
+    double single(double rating, int index) =>
+        itemFill(rating, index, mode: RatingFillMode.single);
+    expect([for (var i = 0; i < 5; i++) single(3, i)], [0, 0, 1, 0, 0]);
+    expect([for (var i = 0; i < 5; i++) single(2.5, i)], [0, 0, 0.5, 0, 0]);
+    expect([for (var i = 0; i < 5; i++) single(0, i)], [0, 0, 0, 0, 0]);
+    expect(single(0.1 + 0.2 + 2.7, 2), 1);
+    expect(single(0.1 + 0.2 + 2.7, 3), 0);
   });
 
   test('formatRating', () {

@@ -50,6 +50,13 @@ class const RatingBarThemeData({
   /// Width and height of each item.
   final double? itemSize,
 
+  /// Width and height of each item, for non-square items; wins over
+  /// [itemSize].
+  final Size? itemExtent,
+
+  /// Which items the rating fills: all up to it, or only the one it is in.
+  final RatingFillMode? fillMode,
+
   /// Padding around each item. Deprecated: use [itemSpacing].
   @Deprecated(
     'Use itemSpacing for the gap between items, or wrap the bar in a '
@@ -121,6 +128,8 @@ class const RatingBarThemeData({
     double? unratedOpacity,
     RatingGlow? glowStyle,
     double? itemSize,
+    Size? itemExtent,
+    RatingFillMode? fillMode,
     @Deprecated(
       'Use itemSpacing for the gap between items, or wrap the bar in a '
       'Padding for space around it. '
@@ -145,6 +154,8 @@ class const RatingBarThemeData({
     unratedOpacity: unratedOpacity ?? this.unratedOpacity,
     glowStyle: glowStyle ?? this.glowStyle,
     itemSize: itemSize ?? this.itemSize,
+    itemExtent: itemExtent ?? this.itemExtent,
+    fillMode: fillMode ?? this.fillMode,
     itemPadding: itemPadding ?? this.itemPadding,
     itemSpacing: itemSpacing ?? this.itemSpacing,
     focusColor: focusColor ?? this.focusColor,
@@ -169,6 +180,8 @@ class const RatingBarThemeData({
       unratedOpacity: unratedOpacity ?? other.unratedOpacity,
       glowStyle: glowStyle ?? other.glowStyle,
       itemSize: itemSize ?? other.itemSize,
+      itemExtent: itemExtent ?? other.itemExtent,
+      fillMode: fillMode ?? other.fillMode,
       itemPadding: itemPadding ?? other.itemPadding,
       itemSpacing: itemSpacing ?? other.itemSpacing,
       focusColor: focusColor ?? other.focusColor,
@@ -197,6 +210,8 @@ class const RatingBarThemeData({
       unratedOpacity: lerpDouble(unratedOpacity, b?.unratedOpacity, t),
       glowStyle: pick(glowStyle, b?.glowStyle),
       itemSize: lerpDouble(itemSize, b?.itemSize, t),
+      itemExtent: Size.lerp(itemExtent, b?.itemExtent, t),
+      fillMode: pick(fillMode, b?.fillMode),
       itemPadding: EdgeInsetsGeometry.lerp(itemPadding, b?.itemPadding, t),
       itemSpacing: lerpDouble(itemSpacing, b?.itemSpacing, t),
       focusColor: Color.lerp(focusColor, b?.focusColor, t),
@@ -221,6 +236,8 @@ class const RatingBarThemeData({
       other.unratedOpacity == unratedOpacity &&
       other.glowStyle == glowStyle &&
       other.itemSize == itemSize &&
+      other.itemExtent == itemExtent &&
+      other.fillMode == fillMode &&
       other.itemPadding == itemPadding &&
       other.itemSpacing == itemSpacing &&
       other.focusColor == focusColor &&
@@ -235,13 +252,15 @@ class const RatingBarThemeData({
       other.staggerDelay == staggerDelay;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     ratedColor,
     unratedColor,
     unratedStyle,
     unratedOpacity,
     glowStyle,
     itemSize,
+    itemExtent,
+    fillMode,
     itemPadding,
     itemSpacing,
     focusColor,
@@ -254,7 +273,7 @@ class const RatingBarThemeData({
     _springHash(effectsSpring),
     pressBounce,
     staggerDelay,
-  );
+  ]);
 
   // SpringDescription has no value equality.
   static bool _springEquals(SpringDescription? a, SpringDescription? b) =>
@@ -281,6 +300,10 @@ class const RatingBarThemeData({
       )
       ..add(DiagnosticsProperty('glowStyle', glowStyle, defaultValue: null))
       ..add(DoubleProperty('itemSize', itemSize, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Size>('itemExtent', itemExtent, defaultValue: null),
+      )
+      ..add(EnumProperty('fillMode', fillMode, defaultValue: null))
       ..add(DiagnosticsProperty('itemPadding', itemPadding, defaultValue: null))
       ..add(DoubleProperty('itemSpacing', itemSpacing, defaultValue: null))
       ..add(ColorProperty('focusColor', focusColor, defaultValue: null))
