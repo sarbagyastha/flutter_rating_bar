@@ -13,7 +13,7 @@ class const ProductCard({super.key}) extends StatelessWidget {
       context: context,
       showDragHandle: true,
       builder: (context) => const Padding(
-        padding: EdgeInsets.fromLTRB(24, 0, 24, 32),
+        padding: .fromLTRB(24, 0, 24, 32),
         child: RatingSummary(counts: _counts),
       ),
     );
@@ -31,7 +31,7 @@ class const ProductCard({super.key}) extends StatelessWidget {
         child: InkWell(
           onTap: () => _showReviews(context),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               // Product image placeholder.
               Container(
@@ -53,9 +53,9 @@ class const ProductCard({super.key}) extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const .all(16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   spacing: 6,
                   children: [
                     Text(

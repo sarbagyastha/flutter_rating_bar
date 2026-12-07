@@ -14,7 +14,7 @@ class const ExpressiveTheme({super.key}) extends StatefulWidget {
 
 class _ExpressiveThemeState extends State<ExpressiveTheme> {
   _Palette _palette = _Palette.tertiary;
-  RatingMotionScheme _motion = RatingMotionScheme.expressive;
+  RatingMotionScheme _motion = .expressive;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class _ExpressiveThemeState extends State<ExpressiveTheme> {
       children: [
         // ▼ Everything inside picks up colors and motion from this theme.
         RatingBarTheme(
-          data: RatingBarThemeData.expressive(scheme, motionScheme: _motion),
+          data: .expressive(scheme, motionScheme: _motion),
           child: Column(
             spacing: 12,
             children: [

@@ -110,7 +110,7 @@ class const RatingBarThemeData({
   /// A Material 3 Expressive theme whose colors come from [scheme].
   factory expressive(
     ColorScheme scheme, {
-    RatingMotionScheme motionScheme = RatingMotionScheme.expressive,
+    RatingMotionScheme motionScheme = .expressive,
   }) => RatingBarThemeData(
     motionScheme: motionScheme,
     ratedColor: scheme.primary,
@@ -204,21 +204,21 @@ class const RatingBarThemeData({
     T? pick<T>(T? x, T? y) => t < 0.5 ? x : y;
     final b = other;
     return RatingBarThemeData(
-      ratedColor: Color.lerp(ratedColor, b?.ratedColor, t),
-      unratedColor: Color.lerp(unratedColor, b?.unratedColor, t),
+      ratedColor: .lerp(ratedColor, b?.ratedColor, t),
+      unratedColor: .lerp(unratedColor, b?.unratedColor, t),
       unratedStyle: pick(unratedStyle, b?.unratedStyle),
       unratedOpacity: lerpDouble(unratedOpacity, b?.unratedOpacity, t),
       glowStyle: pick(glowStyle, b?.glowStyle),
       itemSize: lerpDouble(itemSize, b?.itemSize, t),
-      itemExtent: Size.lerp(itemExtent, b?.itemExtent, t),
+      itemExtent: .lerp(itemExtent, b?.itemExtent, t),
       fillMode: pick(fillMode, b?.fillMode),
-      itemPadding: EdgeInsetsGeometry.lerp(itemPadding, b?.itemPadding, t),
+      itemPadding: .lerp(itemPadding, b?.itemPadding, t),
       itemSpacing: lerpDouble(itemSpacing, b?.itemSpacing, t),
-      focusColor: Color.lerp(focusColor, b?.focusColor, t),
+      focusColor: .lerp(focusColor, b?.focusColor, t),
       animationDuration: pick(animationDuration, b?.animationDuration),
       animationCurve: pick(animationCurve, b?.animationCurve),
       enableFeedback: pick(enableFeedback, b?.enableFeedback),
-      errorColor: Color.lerp(errorColor, b?.errorColor, t),
+      errorColor: .lerp(errorColor, b?.errorColor, t),
       motionScheme: pick(motionScheme, b?.motionScheme),
       spatialSpring: pick(spatialSpring, b?.spatialSpring),
       effectsSpring: pick(effectsSpring, b?.effectsSpring),

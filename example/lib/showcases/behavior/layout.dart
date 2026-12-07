@@ -11,7 +11,7 @@ class const LayoutShowcase({super.key}) extends StatefulWidget {
 }
 
 class _LayoutShowcaseState extends State<LayoutShowcase> {
-  Axis _direction = Axis.horizontal;
+  Axis _direction = .horizontal;
   bool _rtl = false;
   double _count = 5;
 
@@ -37,14 +37,14 @@ class _LayoutShowcaseState extends State<LayoutShowcase> {
         ),
         SegmentedButton<Axis>(
           segments: const [
-            ButtonSegment(value: Axis.horizontal, label: Text('Horizontal')),
-            ButtonSegment(value: Axis.vertical, label: Text('Vertical')),
+            ButtonSegment(value: .horizontal, label: Text('Horizontal')),
+            ButtonSegment(value: .vertical, label: Text('Vertical')),
           ],
           selected: {_direction},
           onSelectionChanged: (s) => setState(() => _direction = s.single),
         ),
         SwitchListTile(
-          contentPadding: EdgeInsets.zero,
+          contentPadding: .zero,
           title: const Text('Right-to-left'),
           value: _rtl,
           onChanged: (v) => setState(() => _rtl = v),

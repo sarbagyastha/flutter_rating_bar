@@ -44,7 +44,7 @@ class _SpringsLabState extends State<SpringsLab> {
           onRatingUpdate: (rating) => setState(() => _rating = rating),
         ),
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           spacing: 8,
           children: [
             OutlinedButton(
@@ -88,7 +88,7 @@ class _SpringsLabState extends State<SpringsLab> {
           ],
         ),
         SwitchListTile(
-          contentPadding: EdgeInsets.zero,
+          contentPadding: .zero,
           title: const Text('Press bounce'),
           value: _pressBounce,
           onChanged: (v) => setState(() => _pressBounce = v),

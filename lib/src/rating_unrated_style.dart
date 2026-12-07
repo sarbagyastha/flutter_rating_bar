@@ -24,7 +24,7 @@ enum RatingUnratedStyle {
   /// The color filter applied to the unrated portion of a child item, or null
   /// when this style is not filter based.
   ColorFilter? colorFilter(Color unratedColor) => switch (this) {
-    mask => ColorFilter.mode(unratedColor, BlendMode.srcIn),
+    mask => .mode(unratedColor, .srcIn),
     grayscale => _grayscale,
     opacity || hidden => null,
   };
@@ -51,6 +51,6 @@ enum RatingUnratedStyle {
 
   static Color _gray(Color color) {
     final luma = 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
-    return Color.from(alpha: color.a, red: luma, green: luma, blue: luma);
+    return .from(alpha: color.a, red: luma, green: luma, blue: luma);
   }
 }

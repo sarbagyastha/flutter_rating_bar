@@ -4,7 +4,7 @@ import 'package:flutter_rating_bar/src/internal/rating_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Hosts [child] with the minimal widget ancestors rating widgets need.
-Widget host(Widget child, {TextDirection textDirection = TextDirection.ltr}) =>
+Widget host(Widget child, {TextDirection textDirection = .ltr}) =>
     MediaQuery(
       data: const MediaQueryData(),
       child: Directionality(
@@ -17,7 +17,7 @@ Widget host(Widget child, {TextDirection textDirection = TextDirection.ltr}) =>
 Widget hostWithOverlay(Widget child) => MediaQuery(
   data: const MediaQueryData(),
   child: Directionality(
-    textDirection: TextDirection.ltr,
+    textDirection: .ltr,
     child: Overlay(
       initialEntries: [OverlayEntry(builder: (_) => Center(child: child))],
     ),

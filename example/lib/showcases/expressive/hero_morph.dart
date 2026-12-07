@@ -74,7 +74,7 @@ class _HeroMorphState extends State<HeroMorph> {
 
         // Rated shape picker; each chip previews its shape.
         Wrap(
-          alignment: WrapAlignment.center,
+          alignment: .center,
           spacing: 8,
           runSpacing: 8,
           children: [

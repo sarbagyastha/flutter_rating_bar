@@ -51,10 +51,10 @@ class _CallbacksState extends State<Callbacks> {
         Container(
           height: 150,
           width: double.infinity,
-          padding: const EdgeInsets.all(12),
+          padding: const .all(12),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: .circular(12),
           ),
           child: _log.isEmpty
               ? Center(
@@ -64,7 +64,7 @@ class _CallbacksState extends State<Callbacks> {
                   ),
                 )
               : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     for (final (i, line) in _log.indexed)
                       Opacity(
@@ -81,13 +81,13 @@ class _CallbacksState extends State<Callbacks> {
                 ),
         ),
         SwitchListTile(
-          contentPadding: EdgeInsets.zero,
+          contentPadding: .zero,
           title: const Text('reportWhileDragging'),
           value: _reportWhileDragging,
           onChanged: (v) => setState(() => _reportWhileDragging = v),
         ),
         SwitchListTile(
-          contentPadding: EdgeInsets.zero,
+          contentPadding: .zero,
           title: const Text('hoverPreview'),
           value: _hoverPreview,
           onChanged: (v) => setState(() => _hoverPreview = v),

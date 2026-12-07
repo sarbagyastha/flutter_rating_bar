@@ -53,11 +53,11 @@ ResolvedPosition? resolvePosition(
 
   final (:index, :local, :size) = best;
   final raw = switch (axis) {
-    Axis.horizontal => size.width == 0 ? 0.0 : local.dx / size.width,
-    Axis.vertical => size.height == 0 ? 0.0 : local.dy / size.height,
+    .horizontal => size.width == 0 ? 0.0 : local.dx / size.width,
+    .vertical => size.height == 0 ? 0.0 : local.dy / size.height,
   };
   var fraction = raw.clamp(0.0, 1.0);
-  if (rtl && axis == Axis.horizontal) fraction = 1 - fraction;
+  if (rtl && axis == .horizontal) fraction = 1 - fraction;
   return (index: index, fraction: fraction);
 }
 

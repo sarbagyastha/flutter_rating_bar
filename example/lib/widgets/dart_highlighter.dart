@@ -11,13 +11,13 @@ TextSpan highlightDart(
 }) {
   final comment = style.copyWith(
     color: colorScheme.onSurfaceVariant,
-    fontStyle: FontStyle.italic,
+    fontStyle: .italic,
   );
   final string = style.copyWith(color: colorScheme.tertiary);
   final number = style.copyWith(color: colorScheme.error);
   final keyword = style.copyWith(
     color: colorScheme.primary,
-    fontWeight: FontWeight.w600,
+    fontWeight: .w600,
   );
   final type = style.copyWith(color: colorScheme.secondary);
 

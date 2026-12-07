@@ -45,8 +45,8 @@ class _GalleryPageState extends State<GalleryPage> {
                   selectedIndex: _index,
                   onDestinationSelected: _select,
                   labelType: width >= 1240
-                      ? NavigationRailLabelType.none
-                      : NavigationRailLabelType.all,
+                      ? .none
+                      : .all,
                   groupAlignment: -0.9,
                   destinations: [
                     for (final s in gallerySections)
@@ -67,7 +67,7 @@ class _GalleryPageState extends State<GalleryPage> {
               selectedIndex: _index,
               onDestinationSelected: _select,
               labelBehavior:
-                  NavigationDestinationLabelBehavior.onlyShowSelected,
+                  .onlyShowSelected,
               destinations: [
                 for (final s in gallerySections)
                   NavigationDestination(
@@ -85,12 +85,12 @@ class const _AppTitle() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         BrandLogo(),
         SizedBox(width: 12),
         Flexible(
-          child: Text('Flutter Rating Bar', overflow: TextOverflow.ellipsis),
+          child: Text('Flutter Rating Bar', overflow: .ellipsis),
         ),
       ],
     );

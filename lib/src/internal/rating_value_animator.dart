@@ -29,11 +29,11 @@ class RatingValueAnimator({
   /// Animates to [target], or jumps there when [duration] is zero.
   void animateTo(
     double target, {
-    Duration duration = Duration.zero,
+    Duration duration = .zero,
     Curve curve = Curves.linear,
   }) {
     _to = target;
-    if (duration <= Duration.zero || value.value == target) {
+    if (duration <= .zero || value.value == target) {
       jumpTo(target);
       return;
     }

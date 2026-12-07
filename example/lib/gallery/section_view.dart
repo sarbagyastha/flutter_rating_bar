@@ -39,14 +39,14 @@ class const SectionView({
         ];
 
         return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(vertical: padding),
+          padding: .symmetric(vertical: padding),
           child: Center(
             child: SizedBox(
               width: width,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: padding),
+                padding: .symmetric(horizontal: padding),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: .stretch,
                   children: [
                     if (leading case final leading?) ...[
                       leading,
@@ -83,7 +83,7 @@ class const _SectionHeader({required final GallerySection section})
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
       children: [
         Text(
           section.headline,
@@ -115,13 +115,13 @@ class const _Masonry({
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
       children: [
         for (var column = 0; column < columns; column++) ...[
           if (column > 0) SizedBox(width: gap),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: .stretch,
               children: [
                 for (var i = column; i < children.length; i += columns) ...[
                   children[i],

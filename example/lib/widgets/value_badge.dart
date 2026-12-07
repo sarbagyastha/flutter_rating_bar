@@ -28,7 +28,7 @@ class const ValueBadge({
           shape: const StadiumBorder(),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const .symmetric(horizontal: 12, vertical: 4),
           child: Text(
             text,
             style: theme.textTheme.labelLarge?.copyWith(

@@ -12,7 +12,7 @@ class const UnratedStyles({super.key}) extends StatefulWidget {
 class _UnratedStylesState extends State<UnratedStyles> {
   static const _emoji = ['🍕', '🍔', '🌮', '🍣', '🍰'];
 
-  RatingUnratedStyle _style = RatingUnratedStyle.grayscale;
+  RatingUnratedStyle _style = .grayscale;
 
   @override
   Widget build(BuildContext context) {

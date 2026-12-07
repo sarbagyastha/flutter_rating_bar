@@ -31,7 +31,7 @@ class _ControlledRatingState extends State<ControlledRating> {
           onRatingUpdate: _set,
         ),
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           spacing: 8,
           children: [
             IconButton.filledTonal(

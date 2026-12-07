@@ -570,7 +570,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: Offset.zero);
+      await mouse.addPointer(location: .zero);
       await mouse.moveTo(itemPoint(tester, 1));
       await tester.pumpAndSettle();
       expect(glow.value, 1);

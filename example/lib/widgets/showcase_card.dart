@@ -12,14 +12,14 @@ class const ShowcaseCard({required final Showcase showcase, super.key})
     final colorScheme = theme.colorScheme;
 
     return Card(
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: .antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+            padding: const .fromLTRB(24, 24, 24, 0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               spacing: 6,
               children: [
                 Text(
@@ -38,14 +38,14 @@ class const ShowcaseCard({required final Showcase showcase, super.key})
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const .all(12),
             // A Material (not a DecoratedBox) so list tiles and ink splashes
             // inside demos paint on it.
             child: Material(
               color: colorScheme.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: .circular(20),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
+                padding: const .symmetric(
                   horizontal: 16,
                   vertical: 24,
                 ),
@@ -54,7 +54,7 @@ class const ShowcaseCard({required final Showcase showcase, super.key})
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 12, 12),
+            padding: const .fromLTRB(24, 0, 12, 12),
             child: Row(
               children: [
                 Icon(
@@ -66,7 +66,7 @@ class const ShowcaseCard({required final Showcase showcase, super.key})
                 Expanded(
                   child: Text(
                     'lib/${showcase.sourcePath}',
-                    overflow: TextOverflow.ellipsis,
+                    overflow: .ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontFamily: 'monospace',
                       fontFamilyFallback: const ['Menlo', 'Consolas'],

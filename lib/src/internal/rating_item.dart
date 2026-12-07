@@ -81,7 +81,7 @@ final class const MorphGlyph(
   ShapeBorder at(double progress) {
     if (progress.abs() < _epsilon) return unratedBorder;
     if ((progress - 1).abs() < _epsilon) return ratedBorder;
-    return ShapeBorder.lerp(unratedBorder, ratedBorder, progress)!;
+    return .lerp(unratedBorder, ratedBorder, progress)!;
   }
 
   static const _epsilon = 1e-4;
@@ -220,7 +220,7 @@ class const RatingItem({
 /// child into the item square (like `FittedBox` with `BoxFit.contain`).
 class RatingItemParentData extends ContainerBoxParentData<RenderBox> {
   /// Fits the child into the item, centered.
-  Matrix4 fit = Matrix4.identity();
+  Matrix4 fit = .identity();
 }
 
 /// Layer handles for one painted region (rated or unrated).
@@ -278,9 +278,9 @@ class _IconCache {
     _color = color;
     _sigma = sigma;
     return _painter = TextPainter(
-      textDirection: TextDirection.ltr,
+      textDirection: .ltr,
       text: TextSpan(
-        text: String.fromCharCode(icon.codePoint),
+        text: .fromCharCode(icon.codePoint),
         style: TextStyle(
           inherit: false,
           color: sigma == null ? color : null,
@@ -288,13 +288,13 @@ class _IconCache {
               ? null
               : (Paint()
                   ..color = color
-                  ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma)),
+                  ..maskFilter = .blur(.normal, sigma)),
           fontSize: size,
           fontFamily: icon.fontFamily,
           package: icon.fontPackage,
           fontFamilyFallback: icon.fontFamilyFallback,
           height: 1,
-          leadingDistribution: TextLeadingDistribution.even,
+          leadingDistribution: .even,
         ),
       ),
     )..layout();
@@ -322,7 +322,7 @@ class RenderRatingItem extends RenderBox
     required this._unratedOpacity,
     required this._glow,
     required this._mirrorHalf,
-    this._fillMode = RatingFillMode.cumulative,
+    this._fillMode = .cumulative,
     this._glowAnimation,
     this._glowColor,
     this._ratedColorBuilder,
@@ -623,22 +623,22 @@ class RenderRatingItem extends RenderBox
   }
 
   Matrix4 _fitTransform(Size childSize) {
-    if (childSize.isEmpty) return Matrix4.identity();
+    if (childSize.isEmpty) return .identity();
     final scale = math.min(
       size.width / childSize.width,
       size.height / childSize.height,
     );
     final dx = (size.width - childSize.width * scale) / 2;
     final dy = (size.height - childSize.height * scale) / 2;
-    return Matrix4.identity()
+    return .identity()
       ..translateByDouble(dx, dy, 0, 1)
       ..scaleByDouble(scale, scale, 1, 1);
   }
 
   /// Scales by [factor] around the center of the item.
   Matrix4 _scaleAroundCenter(double factor) {
-    final center = size.center(Offset.zero);
-    return Matrix4.identity()
+    final center = size.center(.zero);
+    return .identity()
       ..translateByDouble(center.dx, center.dy, 0, 1)
       ..scaleByDouble(factor, factor, 1, 1)
       ..translateByDouble(-center.dx, -center.dy, 0, 1);
@@ -774,7 +774,7 @@ class RenderRatingItem extends RenderBox
         if (_glowPaintBlur != sigma) {
           _glowPaintBlur = sigma;
           _glowPaint.maskFilter = sigma > 0
-              ? MaskFilter.blur(BlurStyle.normal, sigma)
+              ? .blur(.normal, sigma)
               : null;
         }
         final path = _resolveShapePath(glyph, rect.size);
@@ -806,7 +806,7 @@ class RenderRatingItem extends RenderBox
     context.pushLayer(blur, (context, offset) {
       _glowLayers.filter.layer = context.pushColorFilter(
         offset,
-        ColorFilter.mode(glowColor, BlendMode.srcIn),
+        .mode(glowColor, .srcIn),
         (context, offset) {
           _glowLayers.transform.layer = context.pushTransform(
             needsCompositing,
@@ -825,13 +825,13 @@ class RenderRatingItem extends RenderBox
   (Rect rated, Rect unrated) _split(Rect rect, double fill) {
     final edge = rect.width * fill;
     return switch (_textDirection) {
-      TextDirection.ltr => (
-        Rect.fromLTRB(rect.left, rect.top, rect.left + edge, rect.bottom),
-        Rect.fromLTRB(rect.left + edge, rect.top, rect.right, rect.bottom),
+      .ltr => (
+        .fromLTRB(rect.left, rect.top, rect.left + edge, rect.bottom),
+        .fromLTRB(rect.left + edge, rect.top, rect.right, rect.bottom),
       ),
-      TextDirection.rtl => (
-        Rect.fromLTRB(rect.right - edge, rect.top, rect.right, rect.bottom),
-        Rect.fromLTRB(rect.left, rect.top, rect.right - edge, rect.bottom),
+      .rtl => (
+        .fromLTRB(rect.right - edge, rect.top, rect.right, rect.bottom),
+        .fromLTRB(rect.left, rect.top, rect.right - edge, rect.bottom),
       ),
     };
   }
@@ -853,7 +853,7 @@ class RenderRatingItem extends RenderBox
     final (child, mirror) = _slotChild(fill);
     var transform = (child.parentData! as RatingItemParentData).fit;
     if (mirror) {
-      transform = Matrix4.identity()
+      transform = .identity()
         ..translateByDouble(size.width, 0, 0, 1)
         ..scaleByDouble(-1, 1, 1, 1)
         ..multiply(transform);
@@ -890,12 +890,12 @@ class RenderRatingItem extends RenderBox
         ? null
         : _unratedStyle.colorFilter(_unratedColor);
     final unratedAlpha =
-        empty == null && _unratedStyle == RatingUnratedStyle.opacity
+        empty == null && _unratedStyle == .opacity
         ? (_unratedOpacity.clamp(0.0, 1.0) * 255).round()
         : null;
     // A separate empty child is still shown: it was asked for explicitly.
     final hideUnrated =
-        empty == null && _unratedStyle == RatingUnratedStyle.hidden;
+        empty == null && _unratedStyle == .hidden;
 
     if (fill >= 1 - _epsilon) {
       _unrated.clear();
@@ -1026,7 +1026,7 @@ class RenderRatingItem extends RenderBox
         canvas,
         rect,
         _resolveShapePath(glyph, rect.size),
-        Color.lerp(unratedColor, ratedColor, fill)!,
+        .lerp(unratedColor, ratedColor, fill)!,
       );
       return;
     }
@@ -1041,7 +1041,7 @@ class RenderRatingItem extends RenderBox
       ),
     };
 
-    final hideUnrated = _unratedStyle == RatingUnratedStyle.hidden;
+    final hideUnrated = _unratedStyle == .hidden;
     if (fill >= 1 - _epsilon) {
       draw(ratedColor, _ratedIcon);
     } else if (fill <= _epsilon) {
@@ -1081,7 +1081,7 @@ class RenderRatingItem extends RenderBox
       rect.left + (rect.width - painter.width) / 2,
       rect.top + (rect.height - painter.height) / 2,
     );
-    if (icon.matchTextDirection && _textDirection == TextDirection.rtl) {
+    if (icon.matchTextDirection && _textDirection == .rtl) {
       canvas
         ..save()
         ..translate(rect.center.dx * 2, 0)
@@ -1114,8 +1114,8 @@ class RenderRatingItem extends RenderBox
     _shapePathProgress = progress;
     // Shapes keep their aspect ratio: a square, centered in the item.
     return _shapePath = border.getOuterPath(
-      Rect.fromCenter(
-        center: size.center(Offset.zero),
+      .fromCenter(
+        center: size.center(.zero),
         width: size.shortestSide,
         height: size.shortestSide,
       ),

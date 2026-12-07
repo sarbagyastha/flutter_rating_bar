@@ -72,11 +72,11 @@ void main() {
           motionScheme: RatingMotionScheme.expressive,
         ),
       );
-      await tester.pumpWidget(bar(RatingFillMode.cumulative));
+      await tester.pumpWidget(bar(.cumulative));
       await tester.pumpAndSettle();
       expect(painted(tester), [1, 1, 1, 0, 0]);
 
-      await tester.pumpWidget(bar(RatingFillMode.single));
+      await tester.pumpWidget(bar(.single));
       await tester.pumpAndSettle();
       expect(painted(tester), [0, 0, 1, 0, 0]);
     });
@@ -85,7 +85,7 @@ void main() {
       await tester.pumpWidget(
         host(
           const RatingBarTheme(
-            data: RatingBarThemeData(fillMode: RatingFillMode.single),
+            data: RatingBarThemeData(fillMode: .single),
             child: RatingBar.icon(Icons.star, rating: 2),
           ),
         ),
@@ -258,7 +258,7 @@ void main() {
       expect(
         renderItems(tester).first,
         paints..path(
-          includes: [bounds.size.center(Offset.zero)],
+          includes: [bounds.size.center(.zero)],
           excludes: const [Offset(2, 10), Offset(58, 10)],
         ),
       );

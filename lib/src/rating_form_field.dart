@@ -123,12 +123,12 @@ class RatingFormField extends FormField<double> {
                material.textTheme.bodySmall ??
                DefaultTextStyle.of(state.context).style;
            return Column(
-             mainAxisSize: MainAxisSize.min,
-             crossAxisAlignment: CrossAxisAlignment.start,
+             mainAxisSize: .min,
+             crossAxisAlignment: .start,
              children: [
                bar,
                Padding(
-                 padding: const EdgeInsets.only(top: 4),
+                 padding: const .only(top: 4),
                  child: Text(
                    errorText,
                    style:

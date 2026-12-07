@@ -447,13 +447,13 @@ void main() {
       );
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: Offset.zero);
+      await mouse.addPointer(location: .zero);
       await mouse.moveTo(itemPoint(tester, 2));
       await tester.pump();
       expect(hovers, [3]);
       expect(shownRating(tester), 3);
 
-      await mouse.moveTo(Offset.zero);
+      await mouse.moveTo(.zero);
       await tester.pump();
       expect(hovers, [3, null]);
       expect(shownRating(tester), 0);
@@ -518,7 +518,7 @@ void main() {
       await tester.pumpWidget(
         host(
           const Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               RatingBar.icon(IconData(0xe838), initialRating: 2.5),
               RatingBar.shape(StarBorder(), initialRating: 2.5),
@@ -556,7 +556,7 @@ void main() {
           const RatingBarTheme(
             data: RatingBarThemeData(itemSize: 20),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: .min,
               children: [
                 RatingBar.icon(IconData(0xe838)),
                 RatingBar.icon(IconData(0xe838), itemSize: 30),
@@ -594,7 +594,7 @@ void main() {
         MediaQuery(
           data: const MediaQueryData(),
           child: Directionality(
-            textDirection: TextDirection.ltr,
+            textDirection: .ltr,
             child: ListView(
               children: [
                 const SizedBox(height: 100),
@@ -728,7 +728,7 @@ void main() {
       await tester.pumpWidget(
         host(
           RatingBar.builder(itemBuilder: box, separatorBuilder: dot),
-          textDirection: TextDirection.rtl,
+          textDirection: .rtl,
         ),
       );
       final separator = tester.getRect(find.byKey(const ValueKey('dot0')));

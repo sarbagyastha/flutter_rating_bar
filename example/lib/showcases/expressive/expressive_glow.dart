@@ -12,9 +12,9 @@ class const ExpressiveGlow({super.key}) extends StatefulWidget {
 
 class _ExpressiveGlowState extends State<ExpressiveGlow> {
   Set<RatingGlowTrigger> _triggers = {
-    RatingGlowTrigger.drag,
-    RatingGlowTrigger.press,
-    RatingGlowTrigger.hover,
+    .drag,
+    .press,
+    .hover,
   };
   double _blur = 14;
 
@@ -41,7 +41,7 @@ class _ExpressiveGlowState extends State<ExpressiveGlow> {
         ),
         Text('Glow while…', style: textTheme.labelLarge),
         Wrap(
-          alignment: WrapAlignment.center,
+          alignment: .center,
           spacing: 8,
           runSpacing: 8,
           children: [

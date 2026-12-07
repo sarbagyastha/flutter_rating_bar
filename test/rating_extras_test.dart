@@ -55,7 +55,7 @@ void main() {
       await tester.pumpWidget(
         host(
           const RatingBar.shape(StarBorder(), rating: 1),
-          textDirection: TextDirection.rtl,
+          textDirection: .rtl,
         ),
       );
       expect(
@@ -261,7 +261,7 @@ void main() {
         host(
           const RatingBarTheme(
             data: RatingBarThemeData(
-              itemPadding: EdgeInsets.symmetric(horizontal: 5),
+              itemPadding: .symmetric(horizontal: 5),
             ),
             child: RatingBar.icon(IconData(0xe838), itemSize: 20),
           ),

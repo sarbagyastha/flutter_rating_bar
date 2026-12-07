@@ -61,7 +61,7 @@ class _ExampleState extends State<_Example> {
       children: [
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Text(widget.title, style: theme.textTheme.labelLarge),
               Text(
@@ -88,7 +88,7 @@ class _ExampleState extends State<_Example> {
           width: 32,
           child: Text(
             _rating.toStringAsFixed(0),
-            textAlign: TextAlign.end,
+            textAlign: .end,
             style: theme.textTheme.labelLarge,
           ),
         ),

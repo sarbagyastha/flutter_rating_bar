@@ -41,8 +41,8 @@ class const RatingGlow({
 
   /// The interactions that show the glow. Defaults to dragging and pressing.
   final Set<RatingGlowTrigger> showOn = const {
-    RatingGlowTrigger.drag,
-    RatingGlowTrigger.press,
+    .drag,
+    .press,
   },
 
   /// Whether the glow is painted at all.

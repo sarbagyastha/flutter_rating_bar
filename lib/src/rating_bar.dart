@@ -74,7 +74,7 @@ class RatingBar extends StatefulWidget {
     this.itemSpacing,
     this.separatorBuilder,
     this.runSpacing = 0,
-    this.direction = Axis.horizontal,
+    this.direction = .horizontal,
     this.textDirection,
     this.alignment,
     this.allowHalfRating = false,
@@ -200,7 +200,7 @@ class RatingBar extends StatefulWidget {
     this.itemSpacing,
     this.separatorBuilder,
     this.runSpacing = 0,
-    this.direction = Axis.horizontal,
+    this.direction = .horizontal,
     this.textDirection,
     this.alignment,
     this.allowHalfRating = false,
@@ -313,7 +313,7 @@ class RatingBar extends StatefulWidget {
     this.itemSpacing,
     this.separatorBuilder,
     this.runSpacing = 0,
-    this.direction = Axis.horizontal,
+    this.direction = .horizontal,
     this.textDirection,
     this.alignment,
     this.allowHalfRating = false,
@@ -399,7 +399,7 @@ class RatingBar extends StatefulWidget {
     this.itemSpacing,
     this.separatorBuilder,
     this.runSpacing = 0,
-    this.direction = Axis.horizontal,
+    this.direction = .horizontal,
     this.textDirection,
     this.alignment,
     this.allowHalfRating = false,
@@ -490,7 +490,7 @@ class RatingBar extends StatefulWidget {
     this.itemSpacing,
     this.separatorBuilder,
     this.runSpacing = 0,
-    this.direction = Axis.horizontal,
+    this.direction = .horizontal,
     this.textDirection,
     this.alignment,
     this.allowHalfRating = false,
@@ -904,7 +904,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
   final _committed = ValueNotifier<double>(0);
 
   /// How much of the glow is shown, from 0 to 1.
-  late final AnimationController _glow = AnimationController.unbounded(
+  late final AnimationController _glow = .unbounded(
     vsync: this,
   );
   final _focused = ValueNotifier<bool>(false);
@@ -921,7 +921,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
       (_ownFocusNode ??= FocusNode(debugLabel: 'RatingBar'));
 
   RatingBarThemeData _theme = const RatingBarThemeData();
-  TextDirection _textDirection = TextDirection.ltr;
+  TextDirection _textDirection = .ltr;
   double? _hover;
   double? _dragValue;
   bool _dragging = false;
@@ -980,7 +980,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
 
   // Resolved configuration.
 
-  bool get _rtl => _textDirection == TextDirection.rtl;
+  bool get _rtl => _textDirection == .rtl;
 
   double get _step => effectiveStep(
     allowHalfRating: widget.allowHalfRating,
@@ -999,14 +999,14 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
   bool get _isMorph => widget._morphRated != null;
 
   RatingFillMode get _fillMode =>
-      widget.fillMode ?? _theme.fillMode ?? RatingFillMode.cumulative;
+      widget.fillMode ?? _theme.fillMode ?? .cumulative;
 
   bool get _expressive => _motionScheme != null;
 
   // In expressive mode the per-item springs animate; the value jumps.
   Duration get _duration => _expressive
-      ? Duration.zero
-      : widget.animationDuration ?? _theme.animationDuration ?? Duration.zero;
+      ? .zero
+      : widget.animationDuration ?? _theme.animationDuration ?? .zero;
 
   Curve get _curve =>
       widget.animationCurve ?? _theme.animationCurve ?? Easing.standard;
@@ -1024,7 +1024,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
     final scheme = _motionScheme =
         widget.motionScheme ??
         _theme.motionScheme ??
-        (_isMorph ? RatingMotionScheme.expressive : null);
+        (_isMorph ? .expressive : null);
     if (scheme == null) {
       _items?.dispose();
       _items = null;
@@ -1070,10 +1070,10 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
   void _updateGlow() {
     final glow = _resolveGlow();
     final active =
-        (_dragging && glow.shownOn(RatingGlowTrigger.drag)) ||
-        (_pressing && glow.shownOn(RatingGlowTrigger.press)) ||
-        (_hovering && glow.shownOn(RatingGlowTrigger.hover)) ||
-        (_focused.value && glow.shownOn(RatingGlowTrigger.focus));
+        (_dragging && glow.shownOn(.drag)) ||
+        (_pressing && glow.shownOn(.press)) ||
+        (_hovering && glow.shownOn(.hover)) ||
+        (_focused.value && glow.shownOn(.focus));
     final target = active ? 1.0 : 0.0;
     if (_glow.value == target && !_glow.isAnimating) return;
     if (_reduceMotion || !mounted) {
@@ -1276,31 +1276,31 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
+      return .ignored;
     }
-    final horizontal = widget.direction == Axis.horizontal;
+    final horizontal = widget.direction == .horizontal;
     final forward = horizontal && _rtl ? -_step : _step;
     final current = _committed.value;
     final key = event.logicalKey;
 
     double? target;
-    if (key == LogicalKeyboardKey.home) {
+    if (key == .home) {
       target = _min;
-    } else if (key == LogicalKeyboardKey.end) {
+    } else if (key == .end) {
       target = _max;
-    } else if (key == LogicalKeyboardKey.arrowRight) {
+    } else if (key == .arrowRight) {
       target = current + forward;
-    } else if (key == LogicalKeyboardKey.arrowLeft) {
+    } else if (key == .arrowLeft) {
       target = current - forward;
-    } else if (key == LogicalKeyboardKey.arrowUp) {
+    } else if (key == .arrowUp) {
       target = horizontal ? current + _step : current - _step;
-    } else if (key == LogicalKeyboardKey.arrowDown) {
+    } else if (key == .arrowDown) {
       target = horizontal ? current - _step : current + _step;
     }
-    if (target == null) return KeyEventResult.ignored;
+    if (target == null) return .ignored;
 
     _stepTo(target);
-    return KeyEventResult.handled;
+    return .handled;
   }
 
   void _stepTo(double target) {
@@ -1350,7 +1350,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
   RatingGlow _resolveGlow() {
     final explicit = widget.glowStyle;
     if (explicit != null) return explicit;
-    if (!widget.glow) return RatingGlow.none;
+    if (!widget.glow) return .none;
     if (widget.glowColor != null || widget.glowRadius != null) {
       return RatingGlow(
         color: widget.glowColor,
@@ -1387,7 +1387,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
     final itemSize =
         widget.itemExtent ??
         (widget.itemSize == null ? _theme.itemExtent : null) ??
-        Size.square(widget.itemSize ?? _theme.itemSize ?? 40);
+        .square(widget.itemSize ?? _theme.itemSize ?? 40);
     assert(
       itemSize.width > 0 && itemSize.height > 0,
       'itemExtent must be positive.',
@@ -1396,7 +1396,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
     final unratedColor =
         widget.unratedColor ?? _theme.unratedColor ?? style.unratedColor;
     final unratedStyle =
-        widget.unratedStyle ?? _theme.unratedStyle ?? RatingUnratedStyle.mask;
+        widget.unratedStyle ?? _theme.unratedStyle ?? .mask;
     final unratedOpacity =
         widget.unratedOpacity ?? _theme.unratedOpacity ?? 0.3;
     final glow = _resolveGlow();
@@ -1455,7 +1455,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
     Widget bar = RepaintBoundary(
       child: Wrap(
         alignment:
-            widget.alignment ?? widget.wrapAlignment ?? WrapAlignment.start,
+            widget.alignment ?? widget.wrapAlignment ?? .start,
         direction: widget.direction,
         textDirection: _textDirection,
         spacing: widget.itemSpacing ?? _theme.itemSpacing ?? 0,
@@ -1470,47 +1470,47 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
       bar = ValueListenableBuilder<bool>(
         valueListenable: _focused,
         builder: (context, focused, child) => DecoratedBox(
-          position: DecorationPosition.foreground,
+          position: .foreground,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: focused ? Border.all(color: focusColor, width: 2) : null,
+            borderRadius: .circular(8),
+            border: focused ? .all(color: focusColor, width: 2) : null,
           ),
           child: child,
         ),
         child: bar,
       );
       bar = GestureDetector(
-        behavior: HitTestBehavior.opaque,
+        behavior: .opaque,
         // The slider semantics below expose the actions instead.
         excludeFromSemantics: true,
         onTapDown: _handleTapDown,
         onTapUp: _handleTapUp,
         onTapCancel: _handleTapCancel,
         onHorizontalDragStart:
-            _enableDrag && widget.direction == Axis.horizontal
+            _enableDrag && widget.direction == .horizontal
             ? _handleDragStart
             : null,
         onHorizontalDragUpdate:
-            _enableDrag && widget.direction == Axis.horizontal
+            _enableDrag && widget.direction == .horizontal
             ? _handleDragUpdate
             : null,
-        onHorizontalDragEnd: _enableDrag && widget.direction == Axis.horizontal
+        onHorizontalDragEnd: _enableDrag && widget.direction == .horizontal
             ? _handleDragEnd
             : null,
         onHorizontalDragCancel:
-            _enableDrag && widget.direction == Axis.horizontal
+            _enableDrag && widget.direction == .horizontal
             ? _handleDragEnd
             : null,
-        onVerticalDragStart: _enableDrag && widget.direction == Axis.vertical
+        onVerticalDragStart: _enableDrag && widget.direction == .vertical
             ? _handleDragStart
             : null,
-        onVerticalDragUpdate: _enableDrag && widget.direction == Axis.vertical
+        onVerticalDragUpdate: _enableDrag && widget.direction == .vertical
             ? _handleDragUpdate
             : null,
-        onVerticalDragEnd: _enableDrag && widget.direction == Axis.vertical
+        onVerticalDragEnd: _enableDrag && widget.direction == .vertical
             ? _handleDragEnd
             : null,
-        onVerticalDragCancel: _enableDrag && widget.direction == Axis.vertical
+        onVerticalDragCancel: _enableDrag && widget.direction == .vertical
             ? _handleDragEnd
             : null,
         child: bar,
@@ -1573,7 +1573,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
 
   Widget _decorateItem(int index, EdgeInsetsGeometry? padding, Widget item) {
     var result = item;
-    if (padding != null && padding != EdgeInsets.zero) {
+    if (padding != null && padding != .zero) {
       result = Padding(padding: padding, child: result);
     }
     final label = widget.itemLabelBuilder?.call(index);

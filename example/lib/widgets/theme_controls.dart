@@ -9,7 +9,7 @@ class const ThemeControls({super.key}) extends StatelessWidget {
     final isDark = Theme.of(context).brightness == .dark;
 
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         MenuAnchor(
           builder: (context, controller, _) => IconButton(

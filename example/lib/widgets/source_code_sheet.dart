@@ -59,15 +59,15 @@ class _SourceCodeSheetState extends State<SourceCodeSheet> {
     );
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: .stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 16, 12),
+          padding: const .fromLTRB(24, 0, 16, 12),
           child: Row(
             children: [
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     Text(
                       widget.showcase.title,
@@ -92,12 +92,12 @@ class _SourceCodeSheetState extends State<SourceCodeSheet> {
         ),
         Expanded(
           child: Container(
-            margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            margin: const .fromLTRB(12, 0, 12, 12),
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: .circular(20),
             ),
-            clipBehavior: Clip.antiAlias,
+            clipBehavior: .antiAlias,
             child: FutureBuilder<String>(
               future: _source,
               builder: (context, snapshot) {
@@ -110,9 +110,9 @@ class _SourceCodeSheetState extends State<SourceCodeSheet> {
                 }
                 return SingleChildScrollView(
                   controller: widget.scrollController,
-                  padding: const EdgeInsets.all(20),
+                  padding: const .all(20),
                   child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
+                    scrollDirection: .horizontal,
                     child: SelectableText.rich(
                       highlightDart(
                         source,

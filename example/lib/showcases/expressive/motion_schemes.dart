@@ -43,7 +43,7 @@ class _MotionSchemesState extends State<MotionSchemes> {
             ],
           ),
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           spacing: 12,
           children: [
             ValueBadge(value: _rating, fractionDigits: 0),

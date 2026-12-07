@@ -85,7 +85,7 @@ class _FeedbackPromptState extends State<FeedbackPrompt> {
                       style: theme.textTheme.bodyMedium,
                     ),
                     Wrap(
-                      alignment: WrapAlignment.center,
+                      alignment: .center,
                       spacing: 8,
                       runSpacing: 8,
                       children: [

@@ -25,7 +25,7 @@ class RatingItemAnimator {
     required int itemCount,
     required this.spatial,
     required this.effects,
-    this.staggerDelay = Duration.zero,
+    this.staggerDelay = .zero,
     bool morph = false,
     bool bounce = false,
     this._reduceMotion = false,
@@ -54,7 +54,7 @@ class RatingItemAnimator {
 
   /// Pending staggered starts: item index to the ticker time it starts at.
   final Map<int, Duration> _pending = {};
-  Duration _now = Duration.zero;
+  Duration _now = .zero;
 
   double _lastValue;
   int? _pressed;
@@ -165,7 +165,7 @@ class RatingItemAnimator {
   }
 
   AnimationController _controller(double value) =>
-      AnimationController.unbounded(vsync: _vsync, value: value);
+      .unbounded(vsync: _vsync, value: value);
 
   void _resize(int count) {
     final value = _rating.value;
@@ -208,12 +208,12 @@ class RatingItemAnimator {
         _pending.remove(index);
         _set(_fill[index], _targets[index]);
         if (morph) _set(_morph[index], _targets[index]);
-      } else if (delay <= Duration.zero) {
+      } else if (delay <= .zero) {
         _pending.remove(index);
         _start(index);
       } else {
         if (!_ticker.isActive) {
-          _now = Duration.zero;
+          _now = .zero;
           _ticker.start();
         }
         _pending[index] = _now + delay;

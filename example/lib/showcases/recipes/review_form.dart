@@ -38,7 +38,7 @@ class _ReviewFormState extends State<ReviewForm> {
     return Form(
       key: _formKey,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         spacing: 16,
         children: [
           Text('Rate your stay', style: textTheme.titleMedium),

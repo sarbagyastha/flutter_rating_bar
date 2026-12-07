@@ -95,7 +95,7 @@ class const RatingSummary({
     final maxCount = counts.values.fold(0, (a, b) => a > b ? a : b);
 
     final headline = Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         Text(
           avg.toStringAsFixed(1),
@@ -123,7 +123,7 @@ class const RatingSummary({
     );
 
     final rows = Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         for (var stars = maxStars; stars >= 1; stars--)
           _HistogramRow(
@@ -147,7 +147,7 @@ class const RatingSummary({
           'Average rating ${formatRating(normalizeRating(avg))} of $maxStars, '
           '$sum ratings',
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           ExcludeSemantics(child: headline),
           const SizedBox(width: 24),
@@ -186,7 +186,7 @@ class const _HistogramRow({
       label: '$stars stars, ${(share * 100).round()} percent',
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
+          padding: const .symmetric(vertical: 2),
           child: Row(
             children: [
               if (showLabel)
@@ -195,7 +195,7 @@ class const _HistogramRow({
                   child: Text(
                     '$stars',
                     style: labelStyle,
-                    textAlign: TextAlign.end,
+                    textAlign: .end,
                   ),
                 ),
               if (showLabel) const SizedBox(width: 8),
@@ -209,7 +209,7 @@ class const _HistogramRow({
                     color: color,
                     backgroundColor: background,
                     minHeight: height,
-                    borderRadius: BorderRadius.circular(height / 2),
+                    borderRadius: .circular(height / 2),
                     // A histogram has no end point to mark.
                     stopIndicatorRadius: 0,
                     // Opts into the 2024 Material 3 track; deprecated only
