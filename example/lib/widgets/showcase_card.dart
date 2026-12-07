@@ -45,10 +45,7 @@ class const ShowcaseCard({required final Showcase showcase, super.key})
               color: colorScheme.surfaceContainerLowest,
               borderRadius: .circular(20),
               child: Padding(
-                padding: const .symmetric(
-                  horizontal: 16,
-                  vertical: 24,
-                ),
+                padding: const .symmetric(horizontal: 16, vertical: 24),
                 child: Center(child: showcase.builder()),
               ),
             ),

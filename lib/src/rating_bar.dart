@@ -904,9 +904,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
   final _committed = ValueNotifier<double>(0);
 
   /// How much of the glow is shown, from 0 to 1.
-  late final AnimationController _glow = .unbounded(
-    vsync: this,
-  );
+  late final AnimationController _glow = .unbounded(vsync: this);
   final _focused = ValueNotifier<bool>(false);
   final _registry = RatingItemRegistry();
 
@@ -1395,8 +1393,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
     final padding = widget.itemPadding ?? _theme.itemPadding;
     final unratedColor =
         widget.unratedColor ?? _theme.unratedColor ?? style.unratedColor;
-    final unratedStyle =
-        widget.unratedStyle ?? _theme.unratedStyle ?? .mask;
+    final unratedStyle = widget.unratedStyle ?? _theme.unratedStyle ?? .mask;
     final unratedOpacity =
         widget.unratedOpacity ?? _theme.unratedOpacity ?? 0.3;
     final glow = _resolveGlow();
@@ -1454,8 +1451,7 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
 
     Widget bar = RepaintBoundary(
       child: Wrap(
-        alignment:
-            widget.alignment ?? widget.wrapAlignment ?? .start,
+        alignment: widget.alignment ?? widget.wrapAlignment ?? .start,
         direction: widget.direction,
         textDirection: _textDirection,
         spacing: widget.itemSpacing ?? _theme.itemSpacing ?? 0,
@@ -1486,19 +1482,16 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
         onTapDown: _handleTapDown,
         onTapUp: _handleTapUp,
         onTapCancel: _handleTapCancel,
-        onHorizontalDragStart:
-            _enableDrag && widget.direction == .horizontal
+        onHorizontalDragStart: _enableDrag && widget.direction == .horizontal
             ? _handleDragStart
             : null,
-        onHorizontalDragUpdate:
-            _enableDrag && widget.direction == .horizontal
+        onHorizontalDragUpdate: _enableDrag && widget.direction == .horizontal
             ? _handleDragUpdate
             : null,
         onHorizontalDragEnd: _enableDrag && widget.direction == .horizontal
             ? _handleDragEnd
             : null,
-        onHorizontalDragCancel:
-            _enableDrag && widget.direction == .horizontal
+        onHorizontalDragCancel: _enableDrag && widget.direction == .horizontal
             ? _handleDragEnd
             : null,
         onVerticalDragStart: _enableDrag && widget.direction == .vertical

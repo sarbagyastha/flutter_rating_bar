@@ -4,14 +4,13 @@ import 'package:flutter_rating_bar/src/internal/rating_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Hosts [child] with the minimal widget ancestors rating widgets need.
-Widget host(Widget child, {TextDirection textDirection = .ltr}) =>
-    MediaQuery(
-      data: const MediaQueryData(),
-      child: Directionality(
-        textDirection: textDirection,
-        child: Center(child: child),
-      ),
-    );
+Widget host(Widget child, {TextDirection textDirection = .ltr}) => MediaQuery(
+  data: const MediaQueryData(),
+  child: Directionality(
+    textDirection: textDirection,
+    child: Center(child: child),
+  ),
+);
 
 /// Like [host], with an [Overlay] for tooltips. Only pump it once.
 Widget hostWithOverlay(Widget child) => MediaQuery(

@@ -44,9 +44,7 @@ class _GalleryPageState extends State<GalleryPage> {
                   minExtendedWidth: 200,
                   selectedIndex: _index,
                   onDestinationSelected: _select,
-                  labelType: width >= 1240
-                      ? .none
-                      : .all,
+                  labelType: width >= 1240 ? .none : .all,
                   groupAlignment: -0.9,
                   destinations: [
                     for (final s in gallerySections)
@@ -66,8 +64,7 @@ class _GalleryPageState extends State<GalleryPage> {
           : NavigationBar(
               selectedIndex: _index,
               onDestinationSelected: _select,
-              labelBehavior:
-                  .onlyShowSelected,
+              labelBehavior: .onlyShowSelected,
               destinations: [
                 for (final s in gallerySections)
                   NavigationDestination(
@@ -89,9 +86,7 @@ class const _AppTitle() extends StatelessWidget {
       children: [
         BrandLogo(),
         SizedBox(width: 12),
-        Flexible(
-          child: Text('Flutter Rating Bar', overflow: .ellipsis),
-        ),
+        Flexible(child: Text('Flutter Rating Bar', overflow: .ellipsis)),
       ],
     );
   }

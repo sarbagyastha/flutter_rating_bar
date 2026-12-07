@@ -15,10 +15,7 @@ TextSpan highlightDart(
   );
   final string = style.copyWith(color: colorScheme.tertiary);
   final number = style.copyWith(color: colorScheme.error);
-  final keyword = style.copyWith(
-    color: colorScheme.primary,
-    fontWeight: .w600,
-  );
+  final keyword = style.copyWith(color: colorScheme.primary, fontWeight: .w600);
   final type = style.copyWith(color: colorScheme.secondary);
 
   final spans = <TextSpan>[];

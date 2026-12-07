@@ -260,9 +260,7 @@ void main() {
       await tester.pumpWidget(
         host(
           const RatingBarTheme(
-            data: RatingBarThemeData(
-              itemPadding: .symmetric(horizontal: 5),
-            ),
+            data: RatingBarThemeData(itemPadding: .symmetric(horizontal: 5)),
             child: RatingBar.icon(IconData(0xe838), itemSize: 20),
           ),
         ),

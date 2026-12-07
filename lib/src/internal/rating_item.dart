@@ -773,9 +773,7 @@ class RenderRatingItem extends RenderBox
         final sigma = _glowSigma;
         if (_glowPaintBlur != sigma) {
           _glowPaintBlur = sigma;
-          _glowPaint.maskFilter = sigma > 0
-              ? .blur(.normal, sigma)
-              : null;
+          _glowPaint.maskFilter = sigma > 0 ? .blur(.normal, sigma) : null;
         }
         final path = _resolveShapePath(glyph, rect.size);
         canvas
@@ -889,13 +887,11 @@ class RenderRatingItem extends RenderBox
     final unratedFilter = empty != null
         ? null
         : _unratedStyle.colorFilter(_unratedColor);
-    final unratedAlpha =
-        empty == null && _unratedStyle == .opacity
+    final unratedAlpha = empty == null && _unratedStyle == .opacity
         ? (_unratedOpacity.clamp(0.0, 1.0) * 255).round()
         : null;
     // A separate empty child is still shown: it was asked for explicitly.
-    final hideUnrated =
-        empty == null && _unratedStyle == .hidden;
+    final hideUnrated = empty == null && _unratedStyle == .hidden;
 
     if (fill >= 1 - _epsilon) {
       _unrated.clear();

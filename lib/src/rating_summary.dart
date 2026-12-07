@@ -192,11 +192,7 @@ class const _HistogramRow({
               if (showLabel)
                 SizedBox(
                   width: 16,
-                  child: Text(
-                    '$stars',
-                    style: labelStyle,
-                    textAlign: .end,
-                  ),
+                  child: Text('$stars', style: labelStyle, textAlign: .end),
                 ),
               if (showLabel) const SizedBox(width: 8),
               Expanded(

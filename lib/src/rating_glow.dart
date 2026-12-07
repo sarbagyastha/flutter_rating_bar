@@ -40,10 +40,7 @@ class const RatingGlow({
   final double opacity = 0.2,
 
   /// The interactions that show the glow. Defaults to dragging and pressing.
-  final Set<RatingGlowTrigger> showOn = const {
-    .drag,
-    .press,
-  },
+  final Set<RatingGlowTrigger> showOn = const {.drag, .press},
 
   /// Whether the glow is painted at all.
   final bool enabled = true,

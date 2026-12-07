@@ -11,11 +11,7 @@ class const ExpressiveGlow({super.key}) extends StatefulWidget {
 }
 
 class _ExpressiveGlowState extends State<ExpressiveGlow> {
-  Set<RatingGlowTrigger> _triggers = {
-    .drag,
-    .press,
-    .hover,
-  };
+  Set<RatingGlowTrigger> _triggers = {.drag, .press, .hover};
   double _blur = 14;
 
   @override
