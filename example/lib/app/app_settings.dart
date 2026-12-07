@@ -14,7 +14,7 @@ class AppSettings extends ChangeNotifier {
     SeedOption('Coral', Color(0xFFB3261E)),
   ];
 
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.light;
   Color _seed = seeds.first.color;
 
   ThemeMode get themeMode => _themeMode;
