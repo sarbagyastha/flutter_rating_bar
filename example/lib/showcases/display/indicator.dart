@@ -1,4 +1,5 @@
-/// Shows `RatingBarIndicator`: a read-only display of any fractional value.
+/// Shows a read-only `RatingBar`: without `onRatingUpdate`, it displays any
+/// fractional value.
 library;
 
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
@@ -26,20 +27,20 @@ class _IndicatorState extends State<Indicator> {
           ),
         ),
         // ▼ Icon.
-        RatingBarIndicator.icon(
+        RatingBar.icon(
           Icons.star_rounded,
           rating: _value,
           color: Colors.amber,
           itemSize: 40,
         ),
         // ▼ Shape.
-        RatingBarIndicator.shape(
+        RatingBar.shape(
           const StarBorder(innerRadiusRatio: 0.45, pointRounding: 0.3),
           rating: _value,
           itemSize: 28,
         ),
         // ▼ Any widget, through itemBuilder.
-        RatingBarIndicator(
+        RatingBar.builder(
           itemBuilder: (context, index) =>
               const Icon(Icons.favorite_rounded, color: Colors.pink),
           rating: _value,

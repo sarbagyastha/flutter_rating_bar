@@ -79,8 +79,8 @@ const gallerySections = <GallerySection>[
       Showcase(
         title: 'Expressive indicator',
         description:
-            'RatingBarIndicator.morph shows any fraction and cascades from '
-            'one value to the next.',
+            'A read-only RatingBar.morph shows any fraction and cascades '
+            'from one value to the next.',
         sourcePath: 'showcases/expressive/expressive_indicator.dart',
         builder: ExpressiveIndicator.new,
       ),
@@ -250,8 +250,8 @@ const gallerySections = <GallerySection>[
       Showcase(
         title: 'Indicator',
         description:
-            'RatingBarIndicator displays any fractional value, such as an '
-            'average of 3.7.',
+            'A RatingBar without onRatingUpdate displays any fractional '
+            'value, such as an average of 3.7.',
         sourcePath: 'showcases/display/indicator.dart',
         builder: Indicator.new,
       ),

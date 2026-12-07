@@ -81,7 +81,7 @@ class _HeroMorphState extends State<HeroMorph> {
             for (final MapEntry(key: name, value: shape)
                 in _ratedShapes.entries)
               ChoiceChip(
-                avatar: RatingBarIndicator.morph(
+                avatar: RatingBar.morph(
                   rated: shape,
                   rating: 1,
                   itemCount: 1,

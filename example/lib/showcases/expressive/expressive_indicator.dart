@@ -1,4 +1,4 @@
-/// Shows `RatingBarIndicator.morph`: a read-only display of any fractional
+/// Shows a read-only `RatingBar.morph`: a display of any fractional
 /// rating, with springs that cascade between values.
 library;
 
@@ -34,13 +34,13 @@ class _ExpressiveIndicatorState extends State<ExpressiveIndicator> {
           ),
         ),
         // ▼ Partly rated items take the in-between shape and color.
-        RatingBarIndicator.morph(
+        RatingBar.morph(
           rated: MaterialShapes.heart,
           rating: _value,
           itemSize: 40,
         ),
         // ▼ The same value on ten smaller items.
-        RatingBarIndicator.morph(
+        RatingBar.morph(
           rated: MaterialShapes.sunny,
           unrated: MaterialShapes.circle,
           rating: _value * 2,

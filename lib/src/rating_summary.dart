@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/src/internal/rating_math.dart';
 import 'package:flutter_rating_bar/src/internal/rating_style.dart';
-import 'package:flutter_rating_bar/src/rating_bar_indicator.dart';
+import 'package:flutter_rating_bar/src/rating_bar.dart';
 import 'package:flutter_rating_bar/src/rating_bar_theme.dart';
 import 'package:material_ui/material_ui.dart'
     show Durations, Easing, LinearProgressIndicator, Theme;
@@ -42,8 +42,8 @@ class const RatingSummary({
   /// Height of each histogram bar.
   final double barHeight = 8,
 
-  /// Builds the indicator below the average. Defaults to a star
-  /// [RatingBarIndicator].
+  /// Builds the indicator below the average. Defaults to a read-only star
+  /// [RatingBar].
   final Widget Function(BuildContext context, double average)? indicatorBuilder,
 
   /// Whether the star value is shown next to each histogram bar.
@@ -106,7 +106,7 @@ class const RatingSummary({
         ),
         const SizedBox(height: 6),
         indicatorBuilder?.call(context, avg) ??
-            RatingBarIndicator.shape(
+            RatingBar.shape(
               _star,
               color: color,
               rating: avg,

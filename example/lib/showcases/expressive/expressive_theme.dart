@@ -50,7 +50,7 @@ class _ExpressiveThemeState extends State<ExpressiveTheme> {
                 itemSize: 32,
                 onRatingUpdate: (_) {},
               ),
-              const RatingBarIndicator.shape(
+              const RatingBar.shape(
                 StarBorder(innerRadiusRatio: 0.45, pointRounding: 0.3),
                 rating: 3.6,
                 itemSize: 24,

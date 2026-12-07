@@ -31,7 +31,7 @@ class const Theming({super.key}) extends StatelessWidget {
             initialRating: 4,
             onRatingUpdate: (_) {},
           ),
-          const RatingBarIndicator.icon(Icons.circle, rating: 2.5),
+          const RatingBar.icon(Icons.circle, rating: 2.5),
         ],
       ),
     );

@@ -8,10 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
 
 void main() {
-  group('RatingBarIndicator', () {
+  group('Read-only RatingBar', () {
     testWidgets('shows fractional ratings', (tester) async {
       await tester.pumpWidget(
-        host(const RatingBarIndicator(itemBuilder: box, rating: 3.3)),
+        host(const RatingBar.builder(itemBuilder: box, rating: 3.3)),
       );
       final itemFills = fills(tester);
       expect(itemFills.take(3), [1, 1, 1]);
@@ -23,7 +23,7 @@ void main() {
       var builds = 0;
       await tester.pumpWidget(
         host(
-          RatingBarIndicator(
+          RatingBar.builder(
             rating: 2.5,
             itemBuilder: (context, index) {
               builds++;
@@ -37,7 +37,7 @@ void main() {
 
     testWidgets('animates rating changes', (tester) async {
       Widget indicator(double rating) => host(
-        RatingBarIndicator.icon(
+        RatingBar.icon(
           const IconData(0xe838),
           rating: rating,
           animationDuration: const Duration(milliseconds: 200),
@@ -54,7 +54,7 @@ void main() {
     testWidgets('right-to-left reverses the items', (tester) async {
       await tester.pumpWidget(
         host(
-          const RatingBarIndicator.shape(StarBorder(), rating: 1),
+          const RatingBar.shape(StarBorder(), rating: 1),
           textDirection: TextDirection.rtl,
         ),
       );
@@ -69,7 +69,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         host(
-          const RatingBarIndicator.icon(
+          const RatingBar.icon(
             IconData(0xe838),
             rating: 3.5,
             semanticLabel: 'Average rating',
@@ -77,11 +77,90 @@ void main() {
         ),
       );
       expect(find.bySemanticsLabel('Average rating'), findsOneWidget);
+      expect(tester.getSemantics(find.byType(RatingBar)).value, '3.5 of 5');
+      handle.dispose();
+    });
+
+    testWidgets('is announced as read-only, not as a disabled slider', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(const RatingBar.icon(IconData(0xe838), rating: 3.5)),
+      );
       expect(
-        tester.getSemantics(find.byType(RatingBarIndicator)).value,
-        '3.5 of 5',
+        tester.getSemantics(find.byType(RatingBar)),
+        isSemantics(
+          value: '3.5 of 5',
+          isReadOnly: true,
+          isSlider: false,
+          hasEnabledState: false,
+          hasIncreaseAction: false,
+          hasDecreaseAction: false,
+        ),
       );
       handle.dispose();
+    });
+
+    testWidgets('has no glow, gestures or focus', (tester) async {
+      await tester.pumpWidget(
+        host(const RatingBar.builder(itemBuilder: box, rating: 3.7)),
+      );
+      expect(renderItems(tester).every((i) => i.glowAnimation == null), isTrue);
+      Finder inBar(Type type) => find.descendant(
+        of: find.byType(RatingBar),
+        matching: find.byType(type),
+      );
+      expect(inBar(GestureDetector), findsNothing);
+      expect(inBar(Focus), findsNothing);
+      expect(inBar(MouseRegion), findsNothing);
+    });
+  });
+
+  group('RatingBarIndicator (deprecated)', () {
+    testWidgets('wraps a read-only RatingBar in a scroll view', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          const RatingBarIndicator.shape(
+            StarBorder(),
+            rating: 3.3,
+            semanticLabel: 'Average rating',
+          ),
+        ),
+      );
+      final bar = tester.widget<RatingBar>(find.byType(RatingBar));
+      expect(bar.rating, 3.3);
+      expect(bar.onRatingUpdate, isNull);
+      expect(bar.semanticLabel, 'Average rating');
+      expect(
+        find.ancestor(
+          of: find.byType(RatingBar),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsOneWidget,
+      );
+      expect(fills(tester)[3], closeTo(0.3, 1e-9));
+      handle.dispose();
+    });
+
+    testWidgets('maps the default constructor to RatingBar.builder', (
+      tester,
+    ) async {
+      var builds = 0;
+      await tester.pumpWidget(
+        host(
+          RatingBarIndicator(
+            rating: 2,
+            itemBuilder: (context, index) {
+              builds++;
+              return box(context, index);
+            },
+          ),
+        ),
+      );
+      expect(builds, 5);
+      expect(fills(tester), [1, 1, 0, 0, 0]);
     });
   });
 
@@ -284,7 +363,7 @@ void main() {
     testWidgets('are passed to the items', (tester) async {
       for (final style in RatingUnratedStyle.values) {
         await tester.pumpWidget(
-          host(RatingBarIndicator(itemBuilder: box, unratedStyle: style)),
+          host(RatingBar.builder(itemBuilder: box, unratedStyle: style)),
         );
         expect(renderItems(tester).first.unratedStyle, style);
       }

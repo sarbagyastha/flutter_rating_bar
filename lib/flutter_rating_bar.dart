@@ -1,7 +1,7 @@
 /// A fast, fully customizable rating bar for Flutter.
 ///
-/// * `RatingBar`: interactive rating input.
-/// * `RatingBarIndicator`: read-only display of fractional ratings.
+/// * `RatingBar`: rating input, or a read-only display of any fractional
+///   rating when `onRatingUpdate` is null.
 /// * `RatingFormField`: `RatingBar` integrated with `Form` validation.
 /// * `RatingSummary`: app-store-style average and histogram.
 /// * `RatingBarTheme`: shared defaults for all of the above.

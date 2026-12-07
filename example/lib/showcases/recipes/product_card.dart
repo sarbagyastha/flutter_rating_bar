@@ -1,4 +1,4 @@
-/// A product tile with a compact `RatingBarIndicator` that opens a
+/// A product tile with a compact read-only `RatingBar` that opens a
 /// `RatingSummary` in a bottom sheet.
 library;
 
@@ -66,7 +66,7 @@ class const ProductCard({super.key}) extends StatelessWidget {
                     Row(
                       spacing: 6,
                       children: [
-                        const RatingBarIndicator.icon(
+                        const RatingBar.icon(
                           Icons.star_rounded,
                           rating: 4.6,
                           itemSize: 18,

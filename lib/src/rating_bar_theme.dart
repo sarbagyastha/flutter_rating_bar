@@ -6,8 +6,8 @@ import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:material_ui/material_ui.dart'
     show ColorScheme, Theme, ThemeData, ThemeExtension;
 
-/// Default values for [RatingBar], [RatingBarIndicator], [RatingFormField]
-/// and [RatingSummary] descendants.
+/// Default values for [RatingBar], [RatingFormField] and [RatingSummary]
+/// descendants.
 ///
 /// Provide it with a [RatingBarTheme] widget, or as a [ThemeData] extension:
 ///

@@ -11,12 +11,12 @@ compiling.
   looks are still possible.
 
 **Material 3 Expressive**
-* `RatingBar.morph` and `RatingBarIndicator.morph`: items morph from an
+* `RatingBar.morph`: items morph from an
   unrated to a rated `MaterialShapes` shape (for example `circle` to `sunny`)
   as they fill. A partly rated item takes the in-between shape and a blended
   color.
-* `motionScheme: RatingMotionScheme.standard | .expressive` on every bar,
-  indicator and the theme turns on expressive mode: item fills and morphs are
+* `motionScheme: RatingMotionScheme.standard | .expressive` on every bar
+  and the theme turns on expressive mode: item fills and morphs are
   driven by the `Springs` tokens, keep their velocity when interrupted, and
   jump when the platform asks to reduce motion. `.morph` defaults to
   `expressive`.
@@ -49,15 +49,17 @@ compiling.
   widgets.
 
 **New**
-* `RatingBar.icon`, `RatingBar.shape`, `RatingBarIndicator.icon` and
-  `RatingBarIndicator.shape`.
+* `RatingBar.icon` and `RatingBar.shape`.
+* A `RatingBar` without `onRatingUpdate` is a read-only display of any
+  fractional `rating` (such as 3.7), with `semanticLabel` and read-only
+  semantics instead of a disabled slider.
 * Controlled `rating` on `RatingBar`.
-* `stepSize` for any rating increment.
+* `stepSize` for any rating increment. `allowHalfRating` remains as a
+  shortcut for `stepSize: 0.5`; setting both is an assertion error.
 * Keyboard support (arrow keys, Home, End) with a focus ring, plus `focusNode`,
   `autofocus` and `focusColor`.
 * Hover preview with `onHover`, `hoverPreview` and `mouseCursor`.
-* Animated fill with `animationDuration` and `animationCurve` (bar and
-  indicator).
+* Animated fill with `animationDuration` and `animationCurve`.
 * `enableFeedback` for haptics, plus `onRatingStart` and `onRatingEnd`.
 * `itemLabelBuilder` for Material tooltips, semantics and announcements.
 * `ratedColorBuilder` for value-based colors.
@@ -86,6 +88,10 @@ migrates the renames)
 * `wrapAlignment` → `alignment`; `updateOnDrag` → `reportWhileDragging`.
 * `tapOnlyMode` → `enableDrag: false`; `ignoreGestures` → `onRatingUpdate: null`.
 * `glow`, `glowColor` and `glowRadius` → `glowStyle: RatingGlow(...)`.
+* `RatingBarIndicator` → `RatingBar` without `onRatingUpdate` (`.icon`,
+  `.shape` and `.morph` keep their names; the default constructor becomes
+  `RatingBar.builder`). `RatingBarIndicator` now wraps a read-only
+  `RatingBar`.
 
 **Behavior changes**
 * `onRatingUpdate` is now optional; null makes the bar read-only.
@@ -94,9 +100,9 @@ migrates the renames)
   use `RatingBarTheme`, or a `motionScheme` for `ColorScheme` colors.
 * The default `animationCurve` is `Easing.standard`.
 * The glow no longer lights unrated items, and also shows on press.
-* In RTL, `RatingBarIndicator` fills from the right instead of mirroring the
-  item widgets.
-* `RatingBarIndicator.itemPadding` now accepts any `EdgeInsetsGeometry`.
+* In RTL, read-only bars (and `RatingBarIndicator`) fill from the right
+  instead of mirroring the item widgets.
+* `itemPadding` now accepts any `EdgeInsetsGeometry`.
 * Several sizing fields (`itemSize`, `itemPadding`) are now nullable so that the
   theme can supply them; the defaults are unchanged.
 * The example app was rebuilt from scratch.

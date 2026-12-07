@@ -30,7 +30,7 @@ lib/
     ├── behavior/   half & step, controlled, limits, callbacks, layout
     ├── styling/    unrated styles, colors by value, labels, scoped theme,
     │               classic (non-spring) motion
-    ├── display/    RatingBarIndicator, RatingSummary
+    ├── display/    read-only RatingBar, RatingSummary
     └── recipes/    review form, product card, feedback prompt
 ```
 

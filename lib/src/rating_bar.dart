@@ -38,8 +38,8 @@ typedef RatingLabelBuilder = String Function(int index);
 /// * [RatingBar.new]: three widgets ([RatingItems]) for full, half and empty.
 ///
 /// Users can tap, drag, hover (pointer devices) and use the keyboard (arrow
-/// keys, Home and End). Set [onRatingUpdate] to null for a read-only bar, or
-/// use `RatingBarIndicator` to display arbitrary fractional values.
+/// keys, Home and End). Set [onRatingUpdate] to null and pass [rating] for a
+/// read-only display of any fractional value, such as 3.7.
 ///
 /// The bar is uncontrolled by default: it starts at [initialRating] and keeps
 /// its own value. Pass [rating] to control it from the parent instead.
@@ -81,6 +81,7 @@ class RatingBar extends StatefulWidget {
     this.unratedOpacity,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
+    this.semanticLabel,
     this.animationDuration,
     this.animationCurve,
     this.enableFeedback,
@@ -144,6 +145,10 @@ class RatingBar extends StatefulWidget {
        assert(itemCount > 0, 'itemCount must be positive.'),
        assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
        assert(stepSize == null || stepSize > 0, 'stepSize must be positive.'),
+       assert(
+         !allowHalfRating || stepSize == null,
+         'Set either allowHalfRating or stepSize, not both.',
+       ),
        assert(minRating >= 0, 'minRating must not be negative.'),
        assert(
          maxRating == null ||
@@ -189,6 +194,7 @@ class RatingBar extends StatefulWidget {
     this.unratedOpacity,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
+    this.semanticLabel,
     this.animationDuration,
     this.animationCurve,
     this.enableFeedback,
@@ -244,6 +250,10 @@ class RatingBar extends StatefulWidget {
   }) : assert(itemCount > 0, 'itemCount must be positive.'),
        assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
        assert(stepSize == null || stepSize > 0, 'stepSize must be positive.'),
+       assert(
+         !allowHalfRating || stepSize == null,
+         'Set either allowHalfRating or stepSize, not both.',
+       ),
        assert(minRating >= 0, 'minRating must not be negative.'),
        assert(
          maxRating == null ||
@@ -289,6 +299,7 @@ class RatingBar extends StatefulWidget {
     this.unratedOpacity,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
+    this.semanticLabel,
     this.animationDuration,
     this.animationCurve,
     this.enableFeedback,
@@ -309,6 +320,10 @@ class RatingBar extends StatefulWidget {
   }) : assert(itemCount > 0, 'itemCount must be positive.'),
        assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
        assert(stepSize == null || stepSize > 0, 'stepSize must be positive.'),
+       assert(
+         !allowHalfRating || stepSize == null,
+         'Set either allowHalfRating or stepSize, not both.',
+       ),
        assert(minRating >= 0, 'minRating must not be negative.'),
        assert(
          maxRating == null ||
@@ -361,6 +376,7 @@ class RatingBar extends StatefulWidget {
     this.unratedOpacity,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
+    this.semanticLabel,
     this.animationDuration,
     this.animationCurve,
     this.enableFeedback,
@@ -381,6 +397,10 @@ class RatingBar extends StatefulWidget {
   }) : assert(itemCount > 0, 'itemCount must be positive.'),
        assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
        assert(stepSize == null || stepSize > 0, 'stepSize must be positive.'),
+       assert(
+         !allowHalfRating || stepSize == null,
+         'Set either allowHalfRating or stepSize, not both.',
+       ),
        assert(minRating >= 0, 'minRating must not be negative.'),
        assert(
          maxRating == null ||
@@ -438,6 +458,7 @@ class RatingBar extends StatefulWidget {
     this.unratedOpacity,
     this.ratedColorBuilder,
     this.itemLabelBuilder,
+    this.semanticLabel,
     this.animationDuration,
     this.animationCurve,
     this.enableFeedback,
@@ -458,6 +479,10 @@ class RatingBar extends StatefulWidget {
   }) : assert(itemCount > 0, 'itemCount must be positive.'),
        assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
        assert(stepSize == null || stepSize > 0, 'stepSize must be positive.'),
+       assert(
+         !allowHalfRating || stepSize == null,
+         'Set either allowHalfRating or stepSize, not both.',
+       ),
        assert(minRating >= 0, 'minRating must not be negative.'),
        assert(
          maxRating == null ||
@@ -546,7 +571,9 @@ class RatingBar extends StatefulWidget {
   /// [WrapAlignment.start].
   final WrapAlignment? alignment;
 
-  /// Whether half ratings can be picked. Ignored when [stepSize] is set.
+  /// Whether half ratings can be picked; the same as `stepSize: 0.5`.
+  ///
+  /// Must not be combined with [stepSize].
   final bool allowHalfRating;
 
   /// The rating increment, for example 0.25 or 0.1.
@@ -607,6 +634,10 @@ class RatingBar extends StatefulWidget {
   /// Labels are used in semantics, shown as tooltips on hover or long press,
   /// and announced on keyboard changes.
   final RatingLabelBuilder? itemLabelBuilder;
+
+  /// Semantic label of the whole bar, for example "Average rating". The value
+  /// is announced as "3.5 of 5".
+  final String? semanticLabel;
 
   /// {@template flutterRatingBar.animationDuration}
   /// Duration of the fill animation when the value changes, except while
@@ -1384,8 +1415,10 @@ class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
     return ValueListenableBuilder<double>(
       valueListenable: _committed,
       builder: (context, value, child) => Semantics(
-        slider: true,
-        enabled: interactive,
+        label: widget.semanticLabel,
+        slider: interactive,
+        enabled: interactive ? true : null,
+        readOnly: !interactive,
         value: _semanticsValue(value),
         increasedValue: interactive
             ? _semanticsValue(_clampedStep(value, _step))

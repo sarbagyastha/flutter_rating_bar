@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://sarbagyastha.com.np/flutter_rating_bar/">
+<a href="https://rating.sarbagyastha.com.np/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/assets/frb-banner-dark.png">
     <img alt="flutter_rating_bar: Customizable Ratings. Any Fraction. Every Platform." src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/assets/frb-banner-light.png">
@@ -11,7 +11,7 @@
 [![Likes](https://img.shields.io/pub/likes/flutter_rating_bar?logo=flutter&color=F59E0B)](https://pub.dev/packages/flutter_rating_bar/score)
 [![Points](https://img.shields.io/pub/points/flutter_rating_bar?color=F59E0B)](https://pub.dev/packages/flutter_rating_bar/score)
 [![License](https://img.shields.io/badge/license-MIT-4F46E5.svg)](https://github.com/sarbagyastha/flutter_rating_bar/blob/main/LICENSE)
-[![Web Demo](https://img.shields.io/badge/try-web%20demo-4F46E5.svg)](https://sarbagyastha.com.np/flutter_rating_bar/)
+[![Web Demo](https://img.shields.io/badge/try-web%20demo-4F46E5.svg)](https://rating.sarbagyastha.com.np/)
 [![GitHub stars](https://img.shields.io/github/stars/sarbagyastha/flutter_rating_bar.svg?style=social)](https://github.com/sarbagyastha/flutter_rating_bar)
 
 ### ⭐⭐⭐⭐½ &nbsp;Rate anything. Beautifully.
@@ -31,7 +31,7 @@ customizable rating bar for Flutter with any fraction you like and
 **[🔁 Migrating](#migrating)** ·
 **[❓ FAQ](#faq)**
 
-**[▶️ Play with the live demo](https://sarbagyastha.com.np/flutter_rating_bar/)**
+**[▶️ Play with the live demo](https://rating.sarbagyastha.com.np/)**
 
 </div>
 
@@ -109,7 +109,7 @@ Want it to wiggle? 🪄 Swap in `RatingBar.morph(rated: MaterialShapes.sunny, ..
 ## 🎨 Gallery
 
 Every screenshot below is a live card in the
-[gallery app](https://sarbagyastha.com.np/flutter_rating_bar/), with its source
+[gallery app](https://rating.sarbagyastha.com.np/), with its source
 one tap away.
 
 <table>
@@ -245,14 +245,15 @@ RatingBar.morph(
   onRatingUpdate: (rating) => print(rating),
 )
 
-RatingBarIndicator.morph(rated: MaterialShapes.heart, rating: 3.5)
+// No onRatingUpdate: a read-only display of any fraction.
+RatingBar.morph(rated: MaterialShapes.heart, rating: 3.5)
 ```
 
 <a id="motion"></a>
 
 ### 🏀 Springs and motion
 
-A `motionScheme` turns on expressive mode for any bar or indicator. `.morph`
+A `motionScheme` turns on expressive mode for any bar, read-only or not. `.morph`
 uses `RatingMotionScheme.expressive` by default.
 
 ```dart
@@ -335,27 +336,29 @@ RatingBar.icon(
 )
 ```
 
-> 💡 Leave `onRatingUpdate` null for a read-only bar.
+> 💡 Leave `onRatingUpdate` null for a read-only bar: pass `rating` and it
+> shows any fraction, such as 3.7.
 
 <a id="display"></a>
 
-## 📊 Indicators and summaries
+## 📊 Read-only ratings and summaries
 
-<img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/display.webp" alt="RatingBarIndicator and RatingSummary">
+<img src="https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/screenshots/display.webp" alt="Read-only RatingBar and RatingSummary">
 
 ```dart
-RatingBarIndicator.icon(
+RatingBar.icon(
   Icons.star,
-  rating: 2.75,
+  rating: 2.75, // any fraction; no onRatingUpdate means read-only
   itemSize: 50,
   direction: Axis.vertical,
+  semanticLabel: 'Average rating',
 )
 
 RatingSummary(counts: {5: 812, 4: 240, 3: 80, 2: 30, 1: 42})
 ```
 
-Pass `physics` (for example `BouncingScrollPhysics()`) to make a long
-indicator scrollable.
+Read-only bars have no gestures, glow, hover cursor or focus, and are
+announced as a read-only value ("2.75 of 5").
 
 <a id="recipes"></a>
 
@@ -438,6 +441,8 @@ dart fix --apply
 | `ignoreGestures: true` | `onRatingUpdate: null` |
 | `glow: false` | `glowStyle: RatingGlow.none` |
 | `glowColor:`, `glowRadius:` | `glowStyle: RatingGlow(color: ..., radius: ...)` |
+| `RatingBarIndicator(...)` | `RatingBar.builder(...)` without `onRatingUpdate` |
+| `RatingBarIndicator.icon/.shape/.morph` | `RatingBar.icon/.shape/.morph` without `onRatingUpdate` |
 
 <details>
 <summary><b>🎨 Color and glow changes</b></summary>
@@ -459,8 +464,8 @@ The glow now lights only rated items and also shows on press; use
 <details>
 <summary><b>How do I show a rating without letting users change it?</b></summary>
 
-Use `RatingBarIndicator` (or its `.icon`, `.shape` and `.morph` variants), or
-leave `onRatingUpdate` null on a `RatingBar`.
+Leave `onRatingUpdate` null on any `RatingBar` and pass `rating`. It shows any
+fraction, such as 3.7. (`RatingBarIndicator` still works but is deprecated.)
 
 </details>
 
@@ -468,7 +473,7 @@ leave `onRatingUpdate` null on a `RatingBar`.
 <summary><b>How do I allow half stars, or finer steps?</b></summary>
 
 `allowHalfRating: true` for halves, or `stepSize: 0.1` (any value) for finer
-steps. Indicators show any fraction out of the box.
+steps. Read-only bars show any fraction out of the box.
 
 </details>
 

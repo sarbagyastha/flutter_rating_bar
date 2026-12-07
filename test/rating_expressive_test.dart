@@ -106,7 +106,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         themed(
-          RatingBarIndicator.morph(
+          RatingBar.morph(
             rated: MaterialShapes.sunny,
             unrated: MaterialShapes.square,
             rating: 1,
@@ -132,7 +132,7 @@ void main() {
       await tester.pumpWidget(
         themed(
           scheme: scheme,
-          RatingBarIndicator.morph(rated: MaterialShapes.sunny, rating: 2.5),
+          RatingBar.morph(rated: MaterialShapes.sunny, rating: 2.5),
         ),
       );
       final half = item(tester, 2);
@@ -231,7 +231,7 @@ void main() {
   group('Cascade', () {
     Future<List<int>> startFrames(WidgetTester tester, Duration stagger) async {
       Widget indicator(double rating) => themed(
-        RatingBarIndicator.icon(
+        RatingBar.icon(
           Icons.star,
           rating: rating,
           motionScheme: RatingMotionScheme.expressive,

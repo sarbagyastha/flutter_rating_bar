@@ -274,6 +274,18 @@ void main() {
   });
 
   group('RatingBar state', () {
+    test('rejects allowHalfRating together with stepSize', () {
+      // Not const, so the assert runs at run time rather than compile time.
+      RatingBar build({required bool half, double? step}) => RatingBar.icon(
+        const IconData(0xe838),
+        allowHalfRating: half,
+        stepSize: step,
+      );
+      expect(() => build(half: true, step: 0.25), throwsAssertionError);
+      expect(() => build(half: true), returnsNormally);
+      expect(() => build(half: false, step: 0.25), returnsNormally);
+    });
+
     testWidgets('null onRatingUpdate makes it read-only', (tester) async {
       await tester.pumpWidget(
         host(const RatingBar.icon(IconData(0xe838), initialRating: 2)),

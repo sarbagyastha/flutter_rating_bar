@@ -1,26 +1,26 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_rating_bar/src/internal/rating_item.dart';
-import 'package:flutter_rating_bar/src/internal/rating_item_animator.dart';
-import 'package:flutter_rating_bar/src/internal/rating_math.dart';
-import 'package:flutter_rating_bar/src/internal/rating_style.dart';
-import 'package:flutter_rating_bar/src/internal/rating_value_animator.dart';
 import 'package:flutter_rating_bar/src/rating_bar.dart';
-import 'package:flutter_rating_bar/src/rating_bar_theme.dart';
 import 'package:flutter_rating_bar/src/rating_motion_scheme.dart';
 import 'package:flutter_rating_bar/src/rating_unrated_style.dart';
 import 'package:material_ui/material_ui.dart'
-    show Easing, MaterialShapes, RoundedPolygon;
+    show MaterialShapes, RoundedPolygon;
 
 /// A read-only rating display that supports any fractional [rating], such as
 /// 3.7.
 ///
-/// Use [RatingBar] when the user should pick a rating.
-///
-/// Set a [motionScheme] for Material 3 Expressive motion: rating changes
-/// spring and cascade across the items.
-class RatingBarIndicator extends StatefulWidget {
+/// Deprecated: a [RatingBar] with no `onRatingUpdate` and a `rating` does the
+/// same, for example `RatingBar.icon(Icons.star, rating: 3.7)`.
+@Deprecated(
+  'Use RatingBar with onRatingUpdate: null and rating: instead. '
+  'This widget will be removed in 6.0.0.',
+)
+class RatingBarIndicator extends StatelessWidget {
   /// Creates an indicator whose items are built by [itemBuilder].
+  @Deprecated(
+    'Use RatingBar with onRatingUpdate: null and rating: instead. '
+    'This widget will be removed in 6.0.0.',
+  )
   const new({
     required IndexedWidgetBuilder this.itemBuilder,
     this.rating = 0,
@@ -52,6 +52,10 @@ class RatingBarIndicator extends StatefulWidget {
        _color = null;
 
   /// Creates an indicator that paints [icon] directly (fastest).
+  @Deprecated(
+    'Use RatingBar with onRatingUpdate: null and rating: instead. '
+    'This widget will be removed in 6.0.0.',
+  )
   const new icon(
     IconData icon, {
     this._color,
@@ -84,6 +88,10 @@ class RatingBarIndicator extends StatefulWidget {
        _morphUnrated = null;
 
   /// Creates an indicator that paints the outer path of [shape].
+  @Deprecated(
+    'Use RatingBar with onRatingUpdate: null and rating: instead. '
+    'This widget will be removed in 6.0.0.',
+  )
   const new shape(
     ShapeBorder shape, {
     this._color,
@@ -121,6 +129,10 @@ class RatingBarIndicator extends StatefulWidget {
   ///
   /// [unrated] defaults to [MaterialShapes.circle], and [motionScheme] to
   /// [RatingMotionScheme.expressive] (after the theme).
+  @Deprecated(
+    'Use RatingBar with onRatingUpdate: null and rating: instead. '
+    'This widget will be removed in 6.0.0.',
+  )
   const new morph({
     required RoundedPolygon rated,
     RoundedPolygon? unrated,
@@ -222,7 +234,105 @@ class RatingBarIndicator extends StatefulWidget {
   final Color? _color;
 
   @override
-  State<RatingBarIndicator> createState() => _RatingBarIndicatorState();
+  Widget build(BuildContext context) {
+    final Widget bar = switch ((itemBuilder, _icon, _shape, _morphRated)) {
+      (final IndexedWidgetBuilder builder, _, _, _) => RatingBar.builder(
+        itemBuilder: builder,
+        rating: rating,
+        itemCount: itemCount,
+        itemSize: itemSize,
+        itemPadding: itemPadding,
+        itemSpacing: itemSpacing,
+        direction: direction,
+        textDirection: textDirection,
+        unratedColor: unratedColor,
+        unratedStyle: unratedStyle,
+        unratedOpacity: unratedOpacity,
+        ratedColorBuilder: ratedColorBuilder,
+        animationDuration: animationDuration,
+        animationCurve: animationCurve,
+        semanticLabel: semanticLabel,
+        motionScheme: motionScheme,
+        spatialSpring: spatialSpring,
+        effectsSpring: effectsSpring,
+        staggerDelay: staggerDelay,
+      ),
+      (_, final IconData icon, _, _) => RatingBar.icon(
+        icon,
+        color: _color,
+        rating: rating,
+        itemCount: itemCount,
+        itemSize: itemSize,
+        itemPadding: itemPadding,
+        itemSpacing: itemSpacing,
+        direction: direction,
+        textDirection: textDirection,
+        unratedColor: unratedColor,
+        unratedStyle: unratedStyle,
+        unratedOpacity: unratedOpacity,
+        ratedColorBuilder: ratedColorBuilder,
+        animationDuration: animationDuration,
+        animationCurve: animationCurve,
+        semanticLabel: semanticLabel,
+        motionScheme: motionScheme,
+        spatialSpring: spatialSpring,
+        effectsSpring: effectsSpring,
+        staggerDelay: staggerDelay,
+      ),
+      (_, _, final ShapeBorder shape, _) => RatingBar.shape(
+        shape,
+        color: _color,
+        rating: rating,
+        itemCount: itemCount,
+        itemSize: itemSize,
+        itemPadding: itemPadding,
+        itemSpacing: itemSpacing,
+        direction: direction,
+        textDirection: textDirection,
+        unratedColor: unratedColor,
+        unratedStyle: unratedStyle,
+        unratedOpacity: unratedOpacity,
+        ratedColorBuilder: ratedColorBuilder,
+        animationDuration: animationDuration,
+        animationCurve: animationCurve,
+        semanticLabel: semanticLabel,
+        motionScheme: motionScheme,
+        spatialSpring: spatialSpring,
+        effectsSpring: effectsSpring,
+        staggerDelay: staggerDelay,
+      ),
+      (_, _, _, final RoundedPolygon rated) => RatingBar.morph(
+        rated: rated,
+        unrated: _morphUnrated,
+        color: _color,
+        rating: rating,
+        itemCount: itemCount,
+        itemSize: itemSize,
+        itemPadding: itemPadding,
+        itemSpacing: itemSpacing,
+        direction: direction,
+        textDirection: textDirection,
+        unratedColor: unratedColor,
+        unratedStyle: unratedStyle,
+        unratedOpacity: unratedOpacity,
+        ratedColorBuilder: ratedColorBuilder,
+        animationDuration: animationDuration,
+        animationCurve: animationCurve,
+        semanticLabel: semanticLabel,
+        motionScheme: motionScheme,
+        spatialSpring: spatialSpring,
+        effectsSpring: effectsSpring,
+        staggerDelay: staggerDelay,
+      ),
+      _ => throw StateError('RatingBarIndicator has no item description.'),
+    };
+    // The items overflow into a scroll view, as in 4.x, rather than wrapping.
+    return SingleChildScrollView(
+      scrollDirection: direction,
+      physics: physics,
+      child: bar,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -234,171 +344,4 @@ class RatingBarIndicator extends StatefulWidget {
         EnumProperty('direction', direction, defaultValue: Axis.horizontal),
       );
   }
-}
-
-class _RatingBarIndicatorState extends State<RatingBarIndicator>
-    with TickerProviderStateMixin {
-  late final RatingValueAnimator _animator = RatingValueAnimator(
-    vsync: this,
-    initialValue: widget.rating,
-  );
-
-  RatingBarThemeData _theme = const RatingBarThemeData();
-
-  /// The per-item springs, in expressive mode only.
-  RatingItemAnimator? _items;
-  RatingMotionScheme? _motionScheme;
-
-  bool get _isMorph => widget._morphRated != null;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncMotion();
-  }
-
-  @override
-  void didUpdateWidget(RatingBarIndicator oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncMotion();
-    if (oldWidget.rating != widget.rating) {
-      _animator.animateTo(
-        widget.rating,
-        // In expressive mode the per-item springs animate; the value jumps.
-        duration: _motionScheme != null
-            ? Duration.zero
-            : widget.animationDuration ??
-                  _theme.animationDuration ??
-                  Duration.zero,
-        curve:
-            widget.animationCurve ?? _theme.animationCurve ?? Easing.standard,
-      );
-    }
-  }
-
-  /// Creates, updates or disposes the per-item springs.
-  void _syncMotion() {
-    _theme = RatingBarTheme.of(context);
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final scheme = _motionScheme =
-        widget.motionScheme ??
-        _theme.motionScheme ??
-        (_isMorph ? RatingMotionScheme.expressive : null);
-    if (scheme == null) {
-      _items?.dispose();
-      _items = null;
-      return;
-    }
-    final spatial =
-        widget.spatialSpring ?? _theme.spatialSpring ?? scheme.spatial;
-    final effects =
-        widget.effectsSpring ?? _theme.effectsSpring ?? scheme.effects;
-    final stagger =
-        widget.staggerDelay ??
-        _theme.staggerDelay ??
-        const Duration(milliseconds: 30);
-    final items = _items;
-    if (items == null) {
-      _items = RatingItemAnimator(
-        vsync: this,
-        rating: _animator.value,
-        itemCount: widget.itemCount,
-        spatial: spatial,
-        effects: effects,
-        staggerDelay: stagger,
-        morph: _isMorph,
-        reduceMotion: reduceMotion,
-      );
-    } else {
-      items
-        ..spatial = spatial
-        ..effects = effects
-        ..staggerDelay = stagger
-        ..reduceMotion = reduceMotion
-        ..itemCount = widget.itemCount
-        ..morph = _isMorph;
-    }
-  }
-
-  @override
-  void dispose() {
-    _items?.dispose();
-    _animator.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = _theme;
-    final style = RatingStyle.of(context, theme, motionScheme: _motionScheme);
-    final textDirection = widget.textDirection ?? Directionality.of(context);
-    final itemSize = widget.itemSize ?? theme.itemSize ?? 40;
-    final padding = widget.itemPadding ?? theme.itemPadding;
-    final unratedColor =
-        widget.unratedColor ?? theme.unratedColor ?? style.unratedColor;
-    final unratedStyle =
-        widget.unratedStyle ?? theme.unratedStyle ?? RatingUnratedStyle.mask;
-    final unratedOpacity = widget.unratedOpacity ?? theme.unratedOpacity ?? 0.3;
-    final glyph = switch ((widget._icon, widget._shape, widget._morphRated)) {
-      (final IconData icon, _, _) => IconGlyph(icon),
-      (_, final ShapeBorder shape, _) => ShapeGlyph(shape),
-      (_, _, final RoundedPolygon rated) => MorphGlyph(
-        widget._morphUnrated ?? MaterialShapes.circle,
-        rated,
-      ),
-      _ => null,
-    };
-    final items = _items;
-    final builder = widget.itemBuilder;
-
-    final children = <Widget>[
-      for (var index = 0; index < widget.itemCount; index++)
-        _padded(
-          padding,
-          RatingItem(
-            index: index,
-            rating: _animator.value,
-            size: itemSize,
-            textDirection: textDirection,
-            unratedColor: unratedColor,
-            unratedStyle: unratedStyle,
-            unratedOpacity: unratedOpacity,
-            ratedColorBuilder: widget.ratedColorBuilder,
-            glyph: glyph,
-            glyphColor:
-                widget._color ??
-                theme.ratedColor ??
-                (style.expressive ? style.ratedColor : null),
-            fillAnimation: items?.fill(index),
-            morphAnimation: items?.morphOf(index),
-            children: [?builder?.call(context, index)],
-          ),
-        ),
-    ];
-
-    return Semantics(
-      label: widget.semanticLabel,
-      value: '${formatRating(widget.rating)} of ${widget.itemCount}',
-      readOnly: true,
-      textDirection: textDirection,
-      child: SingleChildScrollView(
-        scrollDirection: widget.direction,
-        physics: widget.physics,
-        child: RepaintBoundary(
-          child: Flex(
-            direction: widget.direction,
-            mainAxisSize: MainAxisSize.min,
-            textDirection: textDirection,
-            spacing: widget.itemSpacing ?? theme.itemSpacing ?? 0,
-            children: children,
-          ),
-        ),
-      ),
-    );
-  }
-
-  static Widget _padded(EdgeInsetsGeometry? padding, Widget child) =>
-      padding == null || padding == EdgeInsets.zero
-      ? child
-      : Padding(padding: padding, child: child);
 }
