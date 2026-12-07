@@ -9,11 +9,7 @@ build/
 pubspec.lock
 coverage/
 
-# Assets only used by the GitHub README.
-rating_bar_demo.apk
-flutter_rating_bar.gif
-images/
-
 # Repository tooling.
 test_fixes/
 .github/
+tool/

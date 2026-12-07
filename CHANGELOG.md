@@ -69,6 +69,11 @@ compiling.
   bars and `TextTheme` styles), and `RatingBarTheme` with
   `RatingBarThemeData`.
 
+**Docs**
+* New branding, a redesigned README, and fresh screenshots (including an
+  animated demo) generated from the gallery app; they are also listed on
+  pub.dev.
+
 **Fixes**
 * `updateOnDrag` reported a stale value.
 * Taps ignored vertical direction, RTL and padding when picking a half rating.

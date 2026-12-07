@@ -1,22 +1,39 @@
 name: flutter_rating_bar
 description: >-
-  A fast, customizable rating bar for Flutter: fractional ratings, icons,
-  shapes, any widget, Material 3 Expressive shape morphing and springs,
-  keyboard, hover and forms.
+  Star rating bar for Flutter: half and fractional ratings, any icon, shape or
+  widget, Material 3 Expressive morphing shapes, springs and glow, forms.
 version: 5.0.0
 repository: https://github.com/sarbagyastha/flutter_rating_bar
 issue_tracker: https://github.com/sarbagyastha/flutter_rating_bar/issues
-homepage: https://sarbagyastha.com.np
+homepage: https://sarbagyastha.com.np/flutter_rating_bar/
+documentation: https://pub.dev/documentation/flutter_rating_bar/latest/
+
 topics:
   - rating
-  - widget
+  - rating-bar
   - stars
-  - review
-  - material
+  - material-design
+  - animation
 
 screenshots:
-  - description: Flutter Rating Bar banner.
-    path: rating_bar_banner.png
+  - description: The flutter_rating_bar gallery app with Material 3 Expressive shape morphing.
+    path: screenshots/gallery.webp
+  - description: Animated demo of RatingBar.morph shapes morphing and glowing while dragging.
+    path: screenshots/demo.webp
+  - description: Shape morphing rating bar built with RatingBar.morph and MaterialShapes.
+    path: screenshots/morph.webp
+  - description: Material 3 Expressive motion schemes, outline glow and morphing indicator.
+    path: screenshots/motion.webp
+  - description: Star ratings from icons, shapes, any widget and full, half and empty images.
+    path: screenshots/basics.webp
+  - description: Half and step ratings, labels, value-based colors, min and max ratings.
+    path: screenshots/behavior.webp
+  - description: Read-only RatingBarIndicator and an app-store style RatingSummary histogram.
+    path: screenshots/display.webp
+  - description: Recipes with a validated review form, a product card and a feedback prompt.
+    path: screenshots/recipes.webp
+  - description: The gallery in dark mode with a violet ColorScheme.
+    path: screenshots/gallery_dark.webp
 
 environment:
   sdk: ^3.13.0
