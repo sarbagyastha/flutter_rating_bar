@@ -22,3 +22,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    # The showcase sources, shown by the in-app "View code" sheet.
+    - lib/showcases/expressive/
+    - lib/showcases/basics/
+    - lib/showcases/behavior/
+    - lib/showcases/styling/
+    - lib/showcases/display/
+    - lib/showcases/recipes/
