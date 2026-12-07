@@ -1,7 +1,8 @@
 name: flutter_rating_bar
 description: >-
-  A fast, fully customizable rating bar for Flutter with fractional ratings,
-  custom items, icons and shapes, keyboard, hover, animation and form support.
+  A fast, customizable rating bar for Flutter: fractional ratings, icons,
+  shapes, any widget, Material 3 Expressive shape morphing and springs,
+  keyboard, hover and forms.
 version: 5.0.0
 repository: https://github.com/sarbagyastha/flutter_rating_bar
 issue_tracker: https://github.com/sarbagyastha/flutter_rating_bar/issues
@@ -9,9 +10,9 @@ homepage: https://sarbagyastha.com.np
 topics:
   - rating
   - widget
-  - ui
   - stars
   - review
+  - material
 
 screenshots:
   - description: Flutter Rating Bar banner.
@@ -24,6 +25,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.11.0
 
 dev_dependencies:
   flutter_test:

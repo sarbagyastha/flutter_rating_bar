@@ -4,18 +4,23 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/src/internal/rating_item.dart';
+import 'package:flutter_rating_bar/src/internal/rating_item_animator.dart';
 import 'package:flutter_rating_bar/src/internal/rating_math.dart';
-import 'package:flutter_rating_bar/src/internal/rating_tooltip.dart';
+import 'package:flutter_rating_bar/src/internal/rating_style.dart';
 import 'package:flutter_rating_bar/src/internal/rating_value_animator.dart';
 import 'package:flutter_rating_bar/src/rating_bar_theme.dart';
 import 'package:flutter_rating_bar/src/rating_glow.dart';
 import 'package:flutter_rating_bar/src/rating_items.dart';
+import 'package:flutter_rating_bar/src/rating_motion_scheme.dart';
 import 'package:flutter_rating_bar/src/rating_unrated_style.dart';
+import 'package:material_ui/material_ui.dart'
+    show Durations, Easing, MaterialShapes, RoundedPolygon, Tooltip;
 
 /// Builds the label of the item at `index`, used for semantics, tooltips and
 /// keyboard announcements.
@@ -23,10 +28,12 @@ typedef RatingLabelBuilder = String Function(int index);
 
 /// A widget that lets users pick a rating.
 ///
-/// There are four ways to describe the items:
+/// There are five ways to describe the items:
 ///
 /// * [RatingBar.icon]: an icon glyph, painted directly (fastest);
 /// * [RatingBar.shape]: any [ShapeBorder], such as [StarBorder];
+/// * [RatingBar.morph]: a Material 3 Expressive shape that morphs from an
+///   unrated to a rated shape (see [MaterialShapes]);
 /// * [RatingBar.builder]: any widget, masked for the unrated portion;
 /// * [RatingBar.new]: three widgets ([RatingItems]) for full, half and empty.
 ///
@@ -36,6 +43,10 @@ typedef RatingLabelBuilder = String Function(int index);
 ///
 /// The bar is uncontrolled by default: it starts at [initialRating] and keeps
 /// its own value. Pass [rating] to control it from the parent instead.
+///
+/// Set a [motionScheme] (or [RatingBarThemeData.motionScheme]) for Material 3
+/// Expressive motion: spring-driven fills, a press bounce and a staggered
+/// cascade, with default colors from the ambient `ColorScheme`.
 class RatingBar extends StatefulWidget {
   /// Creates a rating bar from a set of [items].
   const new({
@@ -81,6 +92,11 @@ class RatingBar extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.focusColor,
+    this.motionScheme,
+    this.spatialSpring,
+    this.effectsSpring,
+    this.pressBounce,
+    this.staggerDelay,
     @Deprecated(
       'Use alignment instead. '
       'This parameter will be removed in 6.0.0.',
@@ -138,6 +154,8 @@ class RatingBar extends StatefulWidget {
        _itemBuilder = null,
        _glyph = null,
        _shape = null,
+       _morphRated = null,
+       _morphUnrated = null,
        _color = null;
 
   /// Creates a rating bar whose items are built by [_itemBuilder].
@@ -182,6 +200,11 @@ class RatingBar extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.focusColor,
+    this.motionScheme,
+    this.spatialSpring,
+    this.effectsSpring,
+    this.pressBounce,
+    this.staggerDelay,
     @Deprecated(
       'Use alignment instead. '
       'This parameter will be removed in 6.0.0.',
@@ -230,6 +253,8 @@ class RatingBar extends StatefulWidget {
        _items = null,
        _glyph = null,
        _shape = null,
+       _morphRated = null,
+       _morphUnrated = null,
        _color = null;
 
   /// Creates a rating bar that paints [icon] directly, without child widgets.
@@ -275,6 +300,11 @@ class RatingBar extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.focusColor,
+    this.motionScheme,
+    this.spatialSpring,
+    this.effectsSpring,
+    this.pressBounce,
+    this.staggerDelay,
     super.key,
   }) : assert(itemCount > 0, 'itemCount must be positive.'),
        assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
@@ -287,6 +317,8 @@ class RatingBar extends StatefulWidget {
        ),
        _glyph = icon,
        _shape = null,
+       _morphRated = null,
+       _morphUnrated = null,
        _itemBuilder = null,
        _items = null,
        wrapAlignment = null,
@@ -340,6 +372,11 @@ class RatingBar extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.focusColor,
+    this.motionScheme,
+    this.spatialSpring,
+    this.effectsSpring,
+    this.pressBounce,
+    this.staggerDelay,
     super.key,
   }) : assert(itemCount > 0, 'itemCount must be positive.'),
        assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
@@ -352,6 +389,85 @@ class RatingBar extends StatefulWidget {
        ),
        _glyph = null,
        _shape = shape,
+       _morphRated = null,
+       _morphUnrated = null,
+       _itemBuilder = null,
+       _items = null,
+       wrapAlignment = null,
+       tapOnlyMode = false,
+       updateOnDrag = false,
+       ignoreGestures = false,
+       glow = true,
+       glowColor = null,
+       glowRadius = null;
+
+  /// Creates a rating bar whose items morph from the [unrated] to the [rated]
+  /// Material 3 Expressive shape as they fill, for example from
+  /// [MaterialShapes.circle] to [MaterialShapes.sunny].
+  ///
+  /// A partly rated item takes the in-between shape and a blended color.
+  /// [unrated] defaults to [MaterialShapes.circle], and [motionScheme] to
+  /// [RatingMotionScheme.expressive] (after the theme), so the morph springs
+  /// and overshoots.
+  const new morph({
+    required RoundedPolygon rated,
+    RoundedPolygon? unrated,
+    this._color,
+    this.onRatingUpdate,
+    this.rating,
+    this.initialRating = 0,
+    this.minRating = 0,
+    this.maxRating,
+    this.itemCount = 5,
+    this.itemSize,
+    this.itemPadding,
+    this.itemSpacing,
+    this.runSpacing = 0,
+    this.direction = Axis.horizontal,
+    this.textDirection,
+    this.alignment,
+    this.allowHalfRating = false,
+    this.stepSize,
+    this.enableDrag = true,
+    this.reportWhileDragging = false,
+    this.allowClear = true,
+    this.clearOnAnyItem = false,
+    this.glowStyle,
+    this.unratedColor,
+    this.unratedStyle,
+    this.unratedOpacity,
+    this.ratedColorBuilder,
+    this.itemLabelBuilder,
+    this.animationDuration,
+    this.animationCurve,
+    this.enableFeedback,
+    this.onRatingStart,
+    this.onRatingEnd,
+    this.onHover,
+    this.hoverPreview = true,
+    this.mouseCursor,
+    this.focusNode,
+    this.autofocus = false,
+    this.focusColor,
+    this.motionScheme,
+    this.spatialSpring,
+    this.effectsSpring,
+    this.pressBounce,
+    this.staggerDelay,
+    super.key,
+  }) : assert(itemCount > 0, 'itemCount must be positive.'),
+       assert(itemSize == null || itemSize > 0, 'itemSize must be positive.'),
+       assert(stepSize == null || stepSize > 0, 'stepSize must be positive.'),
+       assert(minRating >= 0, 'minRating must not be negative.'),
+       assert(
+         maxRating == null ||
+             (maxRating >= minRating && maxRating <= itemCount),
+         'maxRating must be within [minRating, itemCount].',
+       ),
+       _glyph = null,
+       _shape = null,
+       _morphRated = rated,
+       _morphUnrated = unrated,
        _itemBuilder = null,
        _items = null,
        wrapAlignment = null,
@@ -453,7 +569,7 @@ class RatingBar extends StatefulWidget {
   /// current value, not only the first one.
   final bool clearOnAnyItem;
 
-  /// The glow painted behind items while dragging.
+  /// The glow painted behind rated items while the user interacts.
   ///
   /// Defaults to [RatingBarThemeData.glowStyle], then [RatingGlow.new].
   final RatingGlow? glowStyle;
@@ -499,7 +615,8 @@ class RatingBar extends StatefulWidget {
   final Duration? animationDuration;
 
   /// {@template flutterRatingBar.animationCurve}
-  /// Curve of the fill animation. Defaults to [Curves.easeOut].
+  /// Curve of the fill animation. Defaults to
+  /// [RatingBarThemeData.animationCurve], then [Easing.standard].
   /// {@endtemplate}
   final Curve? animationCurve;
 
@@ -507,6 +624,47 @@ class RatingBar extends StatefulWidget {
   ///
   /// Defaults to [RatingBarThemeData.enableFeedback], then false.
   final bool? enableFeedback;
+
+  /// {@template flutterRatingBar.motionScheme}
+  /// The Material 3 Expressive motion scheme. Non-null turns on expressive
+  /// mode: item fills (and morphs) are driven by `Springs`, items that change
+  /// together cascade, and unset colors come from the ambient `ColorScheme`.
+  /// [animationDuration] and [animationCurve] are then ignored.
+  ///
+  /// Defaults to [RatingBarThemeData.motionScheme]; `.morph` bars then
+  /// default to [RatingMotionScheme.expressive], other bars to none.
+  ///
+  /// When the platform asks to reduce motion, springs jump to their end.
+  /// {@endtemplate}
+  final RatingMotionScheme? motionScheme;
+
+  /// {@template flutterRatingBar.spatialSpring}
+  /// Overrides the spatial spring of [motionScheme], used for the shape
+  /// morph and the press bounce. Defaults to
+  /// [RatingBarThemeData.spatialSpring], then [RatingMotionScheme.spatial].
+  /// {@endtemplate}
+  final SpringDescription? spatialSpring;
+
+  /// {@template flutterRatingBar.effectsSpring}
+  /// Overrides the effects spring of [motionScheme], used for the fill, the
+  /// color and the glow. Defaults to [RatingBarThemeData.effectsSpring], then
+  /// [RatingMotionScheme.effects].
+  /// {@endtemplate}
+  final SpringDescription? effectsSpring;
+
+  /// Whether the pressed item squashes and springs back in expressive mode.
+  ///
+  /// Defaults to [RatingBarThemeData.pressBounce], then true.
+  final bool? pressBounce;
+
+  /// {@template flutterRatingBar.staggerDelay}
+  /// In expressive mode, the delay between the starts of items that change
+  /// together, so they cascade in the direction the rating moved.
+  ///
+  /// Defaults to [RatingBarThemeData.staggerDelay], then 30ms.
+  /// [Duration.zero] starts them together.
+  /// {@endtemplate}
+  final Duration? staggerDelay;
 
   /// Called when the user starts interacting (tap down or drag start).
   final VoidCallback? onRatingStart;
@@ -531,7 +689,8 @@ class RatingBar extends StatefulWidget {
 
   /// Color of the keyboard focus ring.
   ///
-  /// Defaults to [RatingBarThemeData.focusColor], then the ambient
+  /// Defaults to [RatingBarThemeData.focusColor], then
+  /// `ColorScheme.secondary` in expressive mode, otherwise the ambient
   /// [IconTheme] color.
   final Color? focusColor;
 
@@ -588,6 +747,8 @@ class RatingBar extends StatefulWidget {
   final IndexedWidgetBuilder? _itemBuilder;
   final IconData? _glyph;
   final ShapeBorder? _shape;
+  final RoundedPolygon? _morphRated;
+  final RoundedPolygon? _morphUnrated;
   final Color? _color;
 
   /// Whether the user can change the rating.
@@ -611,8 +772,7 @@ class RatingBar extends StatefulWidget {
   }
 }
 
-class _RatingBarState extends State<RatingBar>
-    with SingleTickerProviderStateMixin {
+class _RatingBarState extends State<RatingBar> with TickerProviderStateMixin {
   late final RatingValueAnimator _animator;
 
   /// The value the items paint: the hover preview, or the animated value.
@@ -620,9 +780,18 @@ class _RatingBarState extends State<RatingBar>
 
   /// The committed value, used for semantics.
   final _committed = ValueNotifier<double>(0);
-  final _glowing = ValueNotifier<bool>(false);
+
+  /// How much of the glow is shown, from 0 to 1.
+  late final AnimationController _glow = AnimationController.unbounded(
+    vsync: this,
+  );
   final _focused = ValueNotifier<bool>(false);
   final _registry = RatingItemRegistry();
+
+  /// The per-item springs, in expressive mode only.
+  RatingItemAnimator? _items;
+  RatingMotionScheme? _motionScheme;
+  bool _reduceMotion = false;
 
   FocusNode? _ownFocusNode;
   FocusNode get _focusNode =>
@@ -634,6 +803,8 @@ class _RatingBarState extends State<RatingBar>
   double? _hover;
   double? _dragValue;
   bool _dragging = false;
+  bool _pressing = false;
+  bool _hovering = false;
   bool _interacting = false;
 
   @override
@@ -647,8 +818,15 @@ class _RatingBarState extends State<RatingBar>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncMotion();
+  }
+
+  @override
   void didUpdateWidget(RatingBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _syncMotion();
     final controlled = widget.rating;
     if (controlled != null) {
       if (_dragValue == null && controlled != _committed.value) {
@@ -657,15 +835,22 @@ class _RatingBarState extends State<RatingBar>
     } else if (oldWidget.initialRating != widget.initialRating) {
       _setCommitted(widget.initialRating);
     }
-    if (!widget.interactive) _clearHover();
+    if (!widget.interactive) {
+      _clearHover();
+      _hovering = false;
+      _pressing = false;
+      _items?.release();
+      _updateGlow();
+    }
   }
 
   @override
   void dispose() {
+    _items?.dispose();
     _animator.dispose();
     _shown.dispose();
     _committed.dispose();
-    _glowing.dispose();
+    _glow.dispose();
     _focused.dispose();
     _ownFocusNode?.dispose();
     super.dispose();
@@ -689,11 +874,115 @@ class _RatingBarState extends State<RatingBar>
   bool get _reportWhileDragging =>
       widget.reportWhileDragging || widget.updateOnDrag;
 
-  Duration get _duration =>
-      widget.animationDuration ?? _theme.animationDuration ?? Duration.zero;
+  bool get _isMorph => widget._morphRated != null;
+
+  bool get _expressive => _motionScheme != null;
+
+  // In expressive mode the per-item springs animate; the value jumps.
+  Duration get _duration => _expressive
+      ? Duration.zero
+      : widget.animationDuration ?? _theme.animationDuration ?? Duration.zero;
 
   Curve get _curve =>
-      widget.animationCurve ?? _theme.animationCurve ?? Curves.easeOut;
+      widget.animationCurve ?? _theme.animationCurve ?? Easing.standard;
+
+  SpringDescription get _effectsSpring =>
+      widget.effectsSpring ?? _theme.effectsSpring ?? _motionScheme!.effects;
+
+  // Motion.
+
+  /// Creates, updates or disposes the per-item springs for the resolved
+  /// motion scheme.
+  void _syncMotion() {
+    _theme = RatingBarTheme.of(context);
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final scheme = _motionScheme =
+        widget.motionScheme ??
+        _theme.motionScheme ??
+        (_isMorph ? RatingMotionScheme.expressive : null);
+    if (scheme == null) {
+      _items?.dispose();
+      _items = null;
+      return;
+    }
+    final spatial =
+        widget.spatialSpring ?? _theme.spatialSpring ?? scheme.spatial;
+    final bounce =
+        widget.interactive &&
+        (widget.pressBounce ?? _theme.pressBounce ?? true);
+    final stagger =
+        widget.staggerDelay ??
+        _theme.staggerDelay ??
+        const Duration(milliseconds: 30);
+    final items = _items;
+    if (items == null) {
+      _items = RatingItemAnimator(
+        vsync: this,
+        rating: _shown,
+        itemCount: widget.itemCount,
+        spatial: spatial,
+        effects: _effectsSpring,
+        staggerDelay: stagger,
+        morph: _isMorph,
+        bounce: bounce,
+        reduceMotion: _reduceMotion,
+      );
+    } else {
+      items
+        ..spatial = spatial
+        ..effects = _effectsSpring
+        ..staggerDelay = stagger
+        ..reduceMotion = _reduceMotion
+        ..itemCount = widget.itemCount
+        ..morph = _isMorph
+        ..bounce = bounce;
+    }
+  }
+
+  /// Fades the glow in or out for the current interaction.
+  void _updateGlow() {
+    final glow = _resolveGlow();
+    final active =
+        (_dragging && glow.shownOn(RatingGlowTrigger.drag)) ||
+        (_pressing && glow.shownOn(RatingGlowTrigger.press)) ||
+        (_hovering && glow.shownOn(RatingGlowTrigger.hover)) ||
+        (_focused.value && glow.shownOn(RatingGlowTrigger.focus));
+    final target = active ? 1.0 : 0.0;
+    if (_glow.value == target && !_glow.isAnimating) return;
+    if (_reduceMotion || !mounted) {
+      _glow
+        ..stop()
+        ..value = target;
+    } else if (_expressive) {
+      _glow.animateWith(
+        SpringSimulation(
+          _effectsSpring,
+          _glow.value,
+          target,
+          _glow.isAnimating ? _glow.velocity : 0,
+          snapToEnd: true,
+        ),
+      );
+    } else {
+      _glow.animateTo(
+        target,
+        duration: Durations.short4,
+        curve: Easing.standard,
+      );
+    }
+  }
+
+  void _press(int index) {
+    _pressing = true;
+    _items?.press(index);
+    _updateGlow();
+  }
+
+  void _release() {
+    _pressing = false;
+    _items?.release();
+    _updateGlow();
+  }
 
   bool get _feedback => widget.enableFeedback ?? _theme.enableFeedback ?? false;
 
@@ -758,13 +1047,20 @@ class _RatingBarState extends State<RatingBar>
   void _handleTapDown(TapDownDetails details) {
     final position = _resolve(details.globalPosition);
     if (position == null) return;
+    _press(position.index);
     _start();
     _commit(_tapValue(position));
   }
 
-  void _handleTapUp(TapUpDetails details) => _end(_committed.value);
+  void _handleTapUp(TapUpDetails details) {
+    _release();
+    _end(_committed.value);
+  }
 
-  void _handleTapCancel() => _end(_committed.value);
+  void _handleTapCancel() {
+    _release();
+    _end(_committed.value);
+  }
 
   // Drag.
 
@@ -772,7 +1068,7 @@ class _RatingBarState extends State<RatingBar>
     _dragging = true;
     _start();
     _clearHover();
-    _glowing.value = true;
+    _updateGlow();
     _updateDrag(details.globalPosition);
   }
 
@@ -782,6 +1078,7 @@ class _RatingBarState extends State<RatingBar>
   void _updateDrag(Offset globalPosition) {
     final position = _resolve(globalPosition);
     if (position == null) return;
+    _items?.press(position.index);
     final value = dragValue(
       index: position.index,
       fraction: position.fraction,
@@ -801,7 +1098,7 @@ class _RatingBarState extends State<RatingBar>
     // Drag recognizers also cancel when they lose the arena to a tap.
     if (!_dragging) return;
     _dragging = false;
-    _glowing.value = false;
+    _release();
     final value = _dragValue ?? _committed.value;
     _dragValue = null;
     _committed.value = value;
@@ -815,6 +1112,10 @@ class _RatingBarState extends State<RatingBar>
   void _handleHover(PointerHoverEvent event) {
     final position = _resolve(event.position);
     if (position == null) return;
+    if (!_hovering) {
+      _hovering = true;
+      _updateGlow();
+    }
     final value = _tapValue(position, allowClear: false);
     if (value == _hover) return;
     if (widget.hoverPreview) {
@@ -826,6 +1127,8 @@ class _RatingBarState extends State<RatingBar>
 
   void _handleExit(PointerExitEvent event) {
     final hadHover = _hover != null;
+    _hovering = false;
+    _updateGlow();
     _clearHover();
     if (hadHover || widget.onHover != null) widget.onHover?.call(null);
   }
@@ -909,24 +1212,19 @@ class _RatingBarState extends State<RatingBar>
 
   // Build.
 
-  RatingGlow _resolveGlow(Color fallbackColor) {
+  /// The glow description; a null color is resolved at paint time from
+  /// `ratedColorBuilder`, then the rated color.
+  RatingGlow _resolveGlow() {
     final explicit = widget.glowStyle;
-    final RatingGlow glow;
-    if (explicit != null) {
-      glow = explicit;
-    } else if (!widget.glow) {
-      glow = RatingGlow.none;
-    } else if (widget.glowColor != null || widget.glowRadius != null) {
-      glow = RatingGlow(
+    if (explicit != null) return explicit;
+    if (!widget.glow) return RatingGlow.none;
+    if (widget.glowColor != null || widget.glowRadius != null) {
+      return RatingGlow(
         color: widget.glowColor,
         radius: widget.glowRadius ?? 2,
       );
-    } else {
-      glow = _theme.glowStyle ?? const RatingGlow();
     }
-    return glow.enabled && glow.color == null
-        ? glow.copyWith(color: fallbackColor)
-        : glow;
+    return _theme.glowStyle ?? const RatingGlow();
   }
 
   List<Widget> _itemChildren(BuildContext context, int index) {
@@ -941,30 +1239,36 @@ class _RatingBarState extends State<RatingBar>
 
   @override
   Widget build(BuildContext context) {
-    _theme = RatingBarTheme.of(context);
     _textDirection = widget.textDirection ?? Directionality.of(context);
 
-    final iconColor = IconTheme.of(context).color ?? const Color(0xFF000000);
-    final ratedColor = widget._color ?? _theme.ratedColor;
+    final style = RatingStyle.of(context, _theme, motionScheme: _motionScheme);
+    final iconColor = style.iconColor;
+    final ratedColor =
+        widget._color ??
+        _theme.ratedColor ??
+        (style.expressive ? style.ratedColor : null);
     final itemSize = widget.itemSize ?? _theme.itemSize ?? 40;
     final padding = widget.itemPadding ?? _theme.itemPadding;
     final unratedColor =
-        widget.unratedColor ??
-        _theme.unratedColor ??
-        iconColor.withValues(alpha: 0.38);
+        widget.unratedColor ?? _theme.unratedColor ?? style.unratedColor;
     final unratedStyle =
         widget.unratedStyle ?? _theme.unratedStyle ?? RatingUnratedStyle.mask;
     final unratedOpacity =
         widget.unratedOpacity ?? _theme.unratedOpacity ?? 0.3;
-    final glow = _resolveGlow(ratedColor ?? iconColor);
-    final glyph = switch ((widget._glyph, widget._shape)) {
-      (final IconData icon, _) => IconGlyph(icon),
-      (_, final ShapeBorder shape) => ShapeGlyph(shape),
+    final glow = _resolveGlow();
+    final glyph = switch ((widget._glyph, widget._shape, widget._morphRated)) {
+      (final IconData icon, _, _) => IconGlyph(icon),
+      (_, final ShapeBorder shape, _) => ShapeGlyph(shape),
+      (_, _, final RoundedPolygon rated) => MorphGlyph(
+        widget._morphUnrated ?? MaterialShapes.circle,
+        rated,
+      ),
       _ => null,
     };
+    final items = _items;
 
     final interactive = widget.interactive;
-    final items = <Widget>[
+    final children = <Widget>[
       for (var index = 0; index < widget.itemCount; index++)
         _decorateItem(
           index,
@@ -977,13 +1281,17 @@ class _RatingBarState extends State<RatingBar>
             unratedColor: unratedColor,
             unratedStyle: unratedStyle,
             unratedOpacity: unratedOpacity,
-            glowing: interactive ? _glowing : null,
+            glowAnimation: interactive ? _glow : null,
             glow: glow,
+            glowColor: ratedColor ?? (glyph == null ? iconColor : null),
             ratedColorBuilder: widget.ratedColorBuilder,
             glyph: glyph,
             glyphColor: ratedColor,
             mirrorHalf: _rtl,
             registry: _registry,
+            fillAnimation: items?.fill(index),
+            morphAnimation: items?.morphOf(index),
+            scaleAnimation: items?.scale(index),
             children: _itemChildren(context, index),
           ),
         ),
@@ -997,12 +1305,13 @@ class _RatingBarState extends State<RatingBar>
         textDirection: _textDirection,
         spacing: widget.itemSpacing ?? _theme.itemSpacing ?? 0,
         runSpacing: widget.runSpacing,
-        children: items,
+        children: children,
       ),
     );
 
     if (interactive) {
-      final focusColor = widget.focusColor ?? _theme.focusColor ?? iconColor;
+      final focusColor =
+          widget.focusColor ?? _theme.focusColor ?? style.focusColor;
       bar = ValueListenableBuilder<bool>(
         valueListenable: _focused,
         builder: (context, focused, child) => DecoratedBox(
@@ -1061,10 +1370,13 @@ class _RatingBarState extends State<RatingBar>
         focusNode: _focusNode,
         autofocus: widget.autofocus,
         onKeyEvent: _handleKey,
-        onFocusChange: (focused) => _focused.value =
-            focused &&
-            FocusManager.instance.highlightMode ==
-                FocusHighlightMode.traditional,
+        onFocusChange: (focused) {
+          _focused.value =
+              focused &&
+              FocusManager.instance.highlightMode ==
+                  FocusHighlightMode.traditional;
+          _updateGlow();
+        },
         child: bar,
       );
     }
@@ -1109,7 +1421,13 @@ class _RatingBarState extends State<RatingBar>
     }
     final label = widget.itemLabelBuilder?.call(index);
     if (label != null) {
-      result = RatingTooltip(message: label, child: result);
+      result = Tooltip(
+        message: label,
+        waitDuration: Durations.medium2,
+        // The slider semantics already include the label.
+        excludeFromSemantics: true,
+        child: result,
+      );
     }
     return result;
   }

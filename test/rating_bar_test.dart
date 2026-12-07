@@ -217,10 +217,11 @@ void main() {
       final gesture = await tester.startGesture(itemPoint(tester, 0));
       await gesture.moveTo(itemPoint(tester, 2));
       await tester.pump();
-      expect(renderItems(tester).first.glowing!.value, isTrue);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(renderItems(tester).first.glowAnimation!.value, 1);
       await gesture.up();
-      await tester.pump();
-      expect(renderItems(tester).first.glowing!.value, isFalse);
+      await tester.pumpAndSettle();
+      expect(renderItems(tester).first.glowAnimation!.value, 0);
     });
 
     testWidgets('enableDrag: false ignores drags', (tester) async {

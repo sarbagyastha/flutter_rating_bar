@@ -1,10 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/src/internal/rating_math.dart';
+import 'package:flutter_rating_bar/src/internal/rating_style.dart';
 import 'package:flutter_rating_bar/src/rating_bar_indicator.dart';
 import 'package:flutter_rating_bar/src/rating_bar_theme.dart';
+import 'package:material_ui/material_ui.dart'
+    show Durations, Easing, LinearProgressIndicator, Theme;
 
 /// An app-store-style rating summary: the average, a small indicator, the
-/// total count and a histogram with one bar per star value.
+/// total count and a histogram with one Material [LinearProgressIndicator]
+/// per star value.
+///
+/// Text styles come from the ambient `TextTheme`.
 ///
 /// ```dart
 /// RatingSummary(counts: {5: 812, 4: 240, 3: 80, 2: 30, 1: 42})
@@ -24,10 +30,13 @@ class const RatingSummary({
 
   /// Color of the histogram bars and the indicator.
   ///
-  /// Defaults to [RatingBarThemeData.ratedColor], then amber.
+  /// Defaults to [RatingBarThemeData.ratedColor], then `ColorScheme.primary`
+  /// in expressive mode, otherwise amber.
   final Color? barColor,
 
   /// Color of the empty part of the histogram bars.
+  ///
+  /// Defaults to the Material progress indicator track color.
   final Color? barBackgroundColor,
 
   /// Height of each histogram bar.
@@ -42,7 +51,8 @@ class const RatingSummary({
 
   /// Duration of the bar fill animation.
   ///
-  /// Defaults to [RatingBarThemeData.animationDuration], then 400ms.
+  /// Defaults to [RatingBarThemeData.animationDuration], then
+  /// [Durations.medium4].
   final Duration? animationDuration,
   super.key,
 }) extends StatelessWidget {
@@ -72,18 +82,14 @@ class const RatingSummary({
       'counts keys must be within 1..maxStars and values must not be negative.',
     );
     final theme = RatingBarTheme.of(context);
+    final style = RatingStyle.of(context, theme);
+    final textTheme = Theme.of(context).textTheme;
     final textDirection = Directionality.of(context);
     final baseStyle = DefaultTextStyle.of(context).style;
-    final mutedColor =
-        baseStyle.color ??
-        IconTheme.of(context).color ??
-        const Color(0xFF000000);
-    final color = barColor ?? theme.ratedColor ?? const Color(0xFFFFC107);
-    final background = barBackgroundColor ?? mutedColor.withValues(alpha: 0.12);
+    final mutedColor = style.colorScheme.onSurfaceVariant;
+    final color = barColor ?? theme.ratedColor ?? style.ratedColor;
     final duration =
-        animationDuration ??
-        theme.animationDuration ??
-        const Duration(milliseconds: 400);
+        animationDuration ?? theme.animationDuration ?? Durations.medium4;
     final avg = average ?? computedAverage;
     final sum = total;
     final maxCount = counts.values.fold(0, (a, b) => a > b ? a : b);
@@ -93,8 +99,7 @@ class const RatingSummary({
       children: [
         Text(
           avg.toStringAsFixed(1),
-          style: baseStyle.copyWith(
-            fontSize: 48,
+          style: (textTheme.displayMedium ?? baseStyle).copyWith(
             fontWeight: FontWeight.w600,
             height: 1,
           ),
@@ -112,10 +117,7 @@ class const RatingSummary({
         const SizedBox(height: 6),
         Text(
           totalLabelBuilder?.call(sum) ?? '${_groupDigits(sum)} ratings',
-          style: baseStyle.copyWith(
-            fontSize: 12,
-            color: mutedColor.withValues(alpha: 0.7),
-          ),
+          style: (textTheme.bodySmall ?? baseStyle).copyWith(color: mutedColor),
         ),
       ],
     );
@@ -129,11 +131,11 @@ class const RatingSummary({
             fraction: maxCount == 0 ? 0 : (counts[stars] ?? 0) / maxCount,
             share: sum == 0 ? 0 : (counts[stars] ?? 0) / sum,
             color: color,
-            background: background,
+            background: barBackgroundColor,
             height: barHeight,
             duration: duration,
             showLabel: showLabels,
-            labelStyle: baseStyle.copyWith(fontSize: 12),
+            labelStyle: textTheme.labelMedium ?? baseStyle,
             textDirection: textDirection,
           ),
       ],
@@ -171,7 +173,7 @@ class const _HistogramRow({
   required final double fraction,
   required final double share,
   required final Color color,
-  required final Color background,
+  required final Color? background,
   required final double height,
   required final Duration duration,
   required final bool showLabel,
@@ -201,15 +203,19 @@ class const _HistogramRow({
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(end: fraction),
                   duration: duration,
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, _) => CustomPaint(
-                    size: Size.fromHeight(height),
-                    painter: _BarPainter(
-                      fraction: value,
-                      color: color,
-                      background: background,
-                      textDirection: textDirection,
-                    ),
+                  curve: Easing.emphasizedDecelerate,
+                  builder: (context, value, _) => LinearProgressIndicator(
+                    value: value.clamp(0.0, 1.0),
+                    color: color,
+                    backgroundColor: background,
+                    minHeight: height,
+                    borderRadius: BorderRadius.circular(height / 2),
+                    // A histogram has no end point to mark.
+                    stopIndicatorRadius: 0,
+                    // Opts into the 2024 Material 3 track; deprecated only
+                    // because false will become the default.
+                    // ignore: deprecated_member_use
+                    year2023: false,
                   ),
                 ),
               ),
@@ -219,37 +225,4 @@ class const _HistogramRow({
       ),
     ),
   );
-}
-
-class _BarPainter({
-  required final double fraction,
-  required final Color color,
-  required final Color background,
-  required final TextDirection textDirection,
-}) extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final radius = Radius.circular(size.height / 2);
-    final track = Offset.zero & size;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(track, radius),
-      Paint()..color = background,
-    );
-    if (fraction <= 0) return;
-    final width = size.width * fraction.clamp(0.0, 1.0);
-    final fill = textDirection == TextDirection.ltr
-        ? Rect.fromLTWH(0, 0, width, size.height)
-        : Rect.fromLTWH(size.width - width, 0, width, size.height);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(fill, radius),
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_BarPainter oldDelegate) =>
-      oldDelegate.fraction != fraction ||
-      oldDelegate.color != color ||
-      oldDelegate.background != background ||
-      oldDelegate.textDirection != textDirection;
 }

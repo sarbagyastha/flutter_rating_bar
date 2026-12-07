@@ -6,15 +6,19 @@
 [![GitHub stars](https://img.shields.io/github/stars/sarbagyastha/flutter_rating_bar.svg?style=social)](https://github.com/sarbagyastha/flutter_rating_bar)
 
 A fast, fully customizable rating bar for Flutter, with a read-only indicator
-that supports any fractional rating.
+that supports any fractional rating and **Material 3 Expressive** shape
+morphing and springs.
 
 ![DEMO](https://raw.githubusercontent.com/sarbagyastha/flutter_rating_bar/main/flutter_rating_bar.gif)
 
 ## Features
 
 - Tap, drag, **hover preview** and **keyboard** (arrow keys, Home, End) input
-- Any widget, an **icon**, a **shape** (such as `StarBorder`) or separate
-  full/half/empty widgets as items
+- Any widget, an **icon**, a **shape** (such as `StarBorder`), a **morphing
+  Material shape** or separate full/half/empty widgets as items
+- **Material 3 Expressive**: shape morph, spring motion (`Springs`), press
+  bounce, staggered cascade and `ColorScheme` colors
+- A **glow** that follows each item's outline and lights only what is rated
 - Whole, half or **any step size** (0.1, 0.25, …), with min and max ratings
 - **Controlled** or uncontrolled values, with optional **animated** fill
 - Unrated styles: **mask**, **grayscale** (for emoji and images) or
@@ -23,16 +27,18 @@ that supports any fractional rating.
 - `RatingFormField` for `Form` validation and `RatingSummary` for app-store
   style breakdowns
 - Horizontal or vertical, LTR or RTL, wrapping with spacing
-- `RatingBarTheme` for app-wide defaults
-- Only depends on the Flutter widgets layer, so it works with Material,
-  Cupertino or a custom design system
+- `RatingBarTheme` or a `ThemeData` extension for app-wide defaults
+- Built on [`material_ui`](https://pub.dev/packages/material_ui); expressive
+  behavior is opt-in, so non-Material looks still work
 
 ### Performance
 
 Each item is a single render object that reads the rating at paint time.
 Dragging, hovering and animating only **repaint**: no widget is rebuilt and
 `itemBuilder` is not called again. The whole bar shares one gesture detector,
-and `.icon` and `.shape` items are painted directly without child widgets.
+and `.icon`, `.shape` and `.morph` items are painted directly without child
+widgets. Springs, glows and morphs only exist while something moves: a
+resting bar paints like a static one.
 
 #### [Web Demo](https://sarbagyastha.com.np/flutter_rating_bar/)
 
@@ -51,6 +57,78 @@ RatingBar.icon(
 RatingBar.shape(
   const StarBorder(innerRadiusRatio: 0.45, pointRounding: 0.2),
   color: Colors.amber,
+  onRatingUpdate: (rating) => print(rating),
+)
+```
+
+### Material 3 Expressive: morphing shapes and springs
+
+`RatingBar.morph` morphs each item from an unrated to a rated
+[`MaterialShapes`](https://pub.dev/documentation/material_ui/latest/material_ui/MaterialShapes-class.html)
+shape as it fills. A partly rated item takes the in-between shape.
+
+```dart
+RatingBar.morph(
+  rated: MaterialShapes.sunny,
+  unrated: MaterialShapes.circle, // the default
+  onRatingUpdate: (rating) => print(rating),
+)
+
+RatingBarIndicator.morph(rated: MaterialShapes.heart, rating: 3.5)
+```
+
+A `motionScheme` turns on expressive mode for any bar or indicator. `.morph`
+uses `RatingMotionScheme.expressive` by default.
+
+```dart
+RatingBar.icon(
+  Icons.star_rounded,
+  motionScheme: RatingMotionScheme.expressive, // or .standard
+  staggerDelay: const Duration(milliseconds: 30), // the default cascade
+  pressBounce: true, // the default
+  onRatingUpdate: (rating) => print(rating),
+)
+```
+
+In expressive mode:
+
+- Fills and morphs follow the M3
+  [`Springs`](https://pub.dev/documentation/material_ui/latest/material_ui/Springs-class.html)
+  tokens: spatial springs for shape and scale (they may overshoot), effects
+  springs for fill, color and glow (they never do). Override them with
+  `spatialSpring` and `effectsSpring`. Springs keep their velocity, so a drag
+  or a second tap continues the motion smoothly.
+- The pressed item squashes and springs back (`pressBounce`).
+- Items that change together cascade in the direction of the change
+  (`staggerDelay`).
+- Unset colors come from the ambient `ColorScheme`.
+- `animationDuration` and `animationCurve` are ignored.
+- When the platform asks to reduce motion, everything jumps to its end.
+
+Apply it app-wide with a `ThemeData` extension:
+
+```dart
+MaterialApp(
+  theme: ThemeData(
+    colorScheme: colorScheme,
+    extensions: [RatingBarThemeData.expressive(colorScheme)],
+  ),
+)
+```
+
+### Glow
+
+The glow follows each item's outline, lights only the rated part of the bar,
+and fades in and out. It shows while dragging and pressing by default.
+
+```dart
+RatingBar.icon(
+  Icons.favorite_rounded,
+  glowStyle: const RatingGlow(
+    opacity: 0.3,
+    blurRadius: 12,
+    showOn: {RatingGlowTrigger.drag, RatingGlowTrigger.hover},
+  ),
   onRatingUpdate: (rating) => print(rating),
 )
 ```
@@ -162,6 +240,9 @@ RatingSummary(counts: {5: 812, 4: 240, 3: 80, 2: 30, 1: 42})
 
 ### Theme
 
+Use a `ThemeData` extension (see above), or a `RatingBarTheme` widget, which
+wins over the extension:
+
 ```dart
 MaterialApp(
   builder: (context, child) => RatingBarTheme(
@@ -192,10 +273,13 @@ migrate most of them automatically.
 | `glow: false` | `glowStyle: RatingGlow.none` |
 | `glowColor:`, `glowRadius:` | `glowStyle: RatingGlow(color: ..., radius: ...)` |
 
-Default colors no longer come from the Material `Theme`. The unrated color
-defaults to the ambient `IconTheme` color at 38% opacity, and the glow uses
-the item color. Use `RatingBarTheme`, or pass the colors, to restore your
-previous look.
+Outside expressive mode, default colors no longer come from the Material
+`Theme`. The unrated color defaults to the ambient `IconTheme` color at 38%
+opacity, and the glow uses the item color. Use `RatingBarTheme`, pass the
+colors, or set a `motionScheme` to take colors from the `ColorScheme`.
+
+The glow now lights only rated items and also shows on press; use
+`RatingGlow(showOn: {RatingGlowTrigger.drag})` for drag only.
 
 ## Info
 

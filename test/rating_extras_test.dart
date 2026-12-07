@@ -318,7 +318,7 @@ void main() {
   test('RatingBarThemeData lerp, merge and equality', () {
     const a = RatingBarThemeData(itemSize: 10);
     const b = RatingBarThemeData(itemSize: 30, unratedOpacity: 0.5);
-    expect(RatingBarThemeData.lerp(a, b, 0.5).itemSize, 20);
+    expect(a.lerp(b, 0.5).itemSize, 20);
     expect(
       a.merge(b),
       const RatingBarThemeData(itemSize: 10, unratedOpacity: 0.5),

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/src/rating_bar.dart';
 import 'package:flutter_rating_bar/src/rating_bar_theme.dart';
 import 'package:flutter_rating_bar/src/rating_unrated_style.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 
 /// A [FormField] that wraps a [RatingBar], for use inside a [Form].
 ///
@@ -102,7 +103,10 @@ class RatingFormField extends FormField<double> {
            if (errorText == null) return bar;
 
            final theme = RatingBarTheme.of(state.context);
-           final baseStyle = DefaultTextStyle.of(state.context).style;
+           final material = Theme.of(state.context);
+           final baseStyle =
+               material.textTheme.bodySmall ??
+               DefaultTextStyle.of(state.context).style;
            return Column(
              mainAxisSize: MainAxisSize.min,
              crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,8 +119,7 @@ class RatingFormField extends FormField<double> {
                    style:
                        errorStyle ??
                        baseStyle.copyWith(
-                         color: theme.errorColor ?? const Color(0xFFB3261E),
-                         fontSize: 12,
+                         color: theme.errorColor ?? material.colorScheme.error,
                        ),
                  ),
                ),

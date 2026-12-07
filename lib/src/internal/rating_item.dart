@@ -2,6 +2,7 @@
 // ignore_for_file: public_member_api_docs
 
 import 'dart:math' as math;
+import 'dart:ui' as ui show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -9,6 +10,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/src/internal/rating_math.dart';
 import 'package:flutter_rating_bar/src/rating_glow.dart';
 import 'package:flutter_rating_bar/src/rating_unrated_style.dart';
+import 'package:material_ui/material_ui.dart'
+    show Colors, MaterialShapeBorder, RoundedPolygon;
 
 /// Signature of a callback that picks the rated color for a rating value.
 typedef RatingColorBuilder = Color Function(double rating);
@@ -51,6 +54,45 @@ final class const ShapeGlyph(
   int get hashCode => shape.hashCode;
 }
 
+/// Morphs a Material shape from [unrated] to [rated] as the item fills.
+///
+/// The morph itself comes from [MaterialShapeBorder]: lerping two of them
+/// morphs one shape into the other, and caches the morph between frames.
+@immutable
+final class const MorphGlyph(
+  /// The shape of an unrated item.
+  final RoundedPolygon unrated,
+
+  /// The shape of a rated item.
+  final RoundedPolygon rated,
+) extends RatingGlyph {
+  /// Creates a morph glyph.
+  this;
+
+  /// The border of an unrated item.
+  MaterialShapeBorder get unratedBorder => MaterialShapeBorder(shape: unrated);
+
+  /// The border of a rated item.
+  MaterialShapeBorder get ratedBorder => MaterialShapeBorder(shape: rated);
+
+  /// The border at [progress] along the morph; values slightly outside
+  /// `[0, 1]` overshoot.
+  ShapeBorder at(double progress) {
+    if (progress.abs() < _epsilon) return unratedBorder;
+    if ((progress - 1).abs() < _epsilon) return ratedBorder;
+    return ShapeBorder.lerp(unratedBorder, ratedBorder, progress)!;
+  }
+
+  static const _epsilon = 1e-4;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MorphGlyph && other.unrated == unrated && other.rated == rated;
+
+  @override
+  int get hashCode => Object.hash(unrated, rated);
+}
+
 /// Keeps track of the attached [RenderRatingItem]s of one rating bar, so that
 /// pointer positions can be resolved onto items without per-item gesture
 /// detectors.
@@ -86,10 +128,13 @@ class RatingItemRegistry {
 ///
 /// * one child: a builder item, drawn rated, unrated or split by `fill`;
 /// * three children (`empty`, `half`, `full`): one of them is drawn as is;
-/// * no children with a [glyph]: an icon or shape painted directly.
+/// * no children with a [glyph]: an icon, shape or morph painted directly.
 ///
 /// The item reads the rating from [rating] at paint time and repaints when it
 /// changes, so rating changes never rebuild or relayout anything.
+///
+/// In expressive mode the per-item springs are passed in as [fillAnimation],
+/// [morphAnimation] and [scaleAnimation]; [glowAnimation] fades the glow.
 class const RatingItem({
   required final int index,
   required final ValueListenable<double> rating,
@@ -99,13 +144,17 @@ class const RatingItem({
   super.children,
   final RatingUnratedStyle unratedStyle = RatingUnratedStyle.mask,
   final double unratedOpacity = 0.3,
-  final ValueListenable<bool>? glowing,
+  final ValueListenable<double>? glowAnimation,
   final RatingGlow glow = RatingGlow.none,
+  final Color? glowColor,
   final RatingColorBuilder? ratedColorBuilder,
   final RatingGlyph? glyph,
   final Color? glyphColor,
   final bool mirrorHalf = false,
   final RatingItemRegistry? registry,
+  final ValueListenable<double>? fillAnimation,
+  final ValueListenable<double>? morphAnimation,
+  final ValueListenable<double>? scaleAnimation,
   super.key,
 }) extends MultiChildRenderObjectWidget {
   /// Creates a rating item.
@@ -124,13 +173,17 @@ class const RatingItem({
     unratedColor: unratedColor,
     unratedStyle: unratedStyle,
     unratedOpacity: unratedOpacity,
-    glowing: glowing,
+    glowAnimation: glowAnimation,
     glow: glow,
+    glowColor: glowColor,
     ratedColorBuilder: ratedColorBuilder,
     glyph: glyph,
     glyphColor: glyphColor,
     mirrorHalf: mirrorHalf,
     registry: registry,
+    fillAnimation: fillAnimation,
+    morphAnimation: morphAnimation,
+    scaleAnimation: scaleAnimation,
   );
 
   @override
@@ -143,13 +196,17 @@ class const RatingItem({
       ..unratedColor = unratedColor
       ..unratedStyle = unratedStyle
       ..unratedOpacity = unratedOpacity
-      ..glowing = glowing
+      ..glowAnimation = glowAnimation
       ..glow = glow
+      ..glowColor = glowColor
       ..ratedColorBuilder = ratedColorBuilder
       ..glyph = glyph
       ..glyphColor = glyphColor
       ..mirrorHalf = mirrorHalf
-      ..registry = registry;
+      ..registry = registry
+      ..fillAnimation = fillAnimation
+      ..morphAnimation = morphAnimation
+      ..scaleAnimation = scaleAnimation;
   }
 }
 
@@ -175,28 +232,57 @@ class _RegionLayers {
   }
 }
 
-/// Caches a laid out icon glyph for one color.
+/// Layer handles for the silhouette glow of child items.
+class _GlowLayers {
+  final blur = LayerHandle<ImageFilterLayer>();
+  final filter = LayerHandle<ColorFilterLayer>();
+  final transform = LayerHandle<TransformLayer>();
+
+  void clear() {
+    blur.layer = null;
+    filter.layer = null;
+    transform.layer = null;
+  }
+}
+
+/// Caches a laid out icon glyph for one color (and blur, for glows).
 class _IconCache {
   TextPainter? _painter;
   IconData? _icon;
   double? _size;
   Color? _color;
+  double? _sigma;
 
-  TextPainter resolve(IconData icon, double size, Color color) {
-    if (_painter != null && _icon == icon && _size == size && _color == color) {
+  TextPainter resolve(
+    IconData icon,
+    double size,
+    Color color, {
+    double? sigma,
+  }) {
+    if (_painter != null &&
+        _icon == icon &&
+        _size == size &&
+        _color == color &&
+        _sigma == sigma) {
       return _painter!;
     }
     _painter?.dispose();
     _icon = icon;
     _size = size;
     _color = color;
+    _sigma = sigma;
     return _painter = TextPainter(
       textDirection: TextDirection.ltr,
       text: TextSpan(
         text: String.fromCharCode(icon.codePoint),
         style: TextStyle(
           inherit: false,
-          color: color,
+          color: sigma == null ? color : null,
+          foreground: sigma == null
+              ? null
+              : (Paint()
+                  ..color = color
+                  ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma)),
           fontSize: size,
           fontFamily: icon.fontFamily,
           package: icon.fontPackage,
@@ -230,24 +316,33 @@ class RenderRatingItem extends RenderBox
     required this._unratedOpacity,
     required this._glow,
     required this._mirrorHalf,
-    this._glowing,
+    this._glowAnimation,
+    this._glowColor,
     this._ratedColorBuilder,
     this._glyph,
     this._glyphColor,
     this._registry,
+    this._fillAnimation,
+    this._morphAnimation,
+    this._scaleAnimation,
   });
 
-  static const _defaultGlyphColor = Color(0xFFFFC107);
+  static const Color _defaultGlyphColor = Colors.amber;
   static const _epsilon = 1e-6;
 
   final _rated = _RegionLayers();
   final _unrated = _RegionLayers();
+  final _glowLayers = _GlowLayers();
+  final _scaleLayer = LayerHandle<TransformLayer>();
   final _ratedIcon = _IconCache();
   final _unratedIcon = _IconCache();
+  final _glowIcon = _IconCache();
   final _glyphPaint = Paint()..isAntiAlias = true;
-  Paint? _glowPaint;
+  final _glowPaint = Paint()..isAntiAlias = true;
+  double? _glowPaintBlur;
   Path? _shapePath;
   Size? _shapePathSize;
+  double? _shapePathProgress;
 
   /// Position of this item in the bar.
   int get index => _index;
@@ -315,24 +410,33 @@ class RenderRatingItem extends RenderBox
     markNeedsPaint();
   }
 
-  /// Whether the glow is currently shown.
-  ValueListenable<bool>? get glowing => _glowing;
-  ValueListenable<bool>? _glowing;
-  set glowing(ValueListenable<bool>? value) {
-    if (identical(_glowing, value)) return;
-    if (attached) _glowing?.removeListener(markNeedsPaint);
-    _glowing = value;
-    if (attached) _glowing?.addListener(markNeedsPaint);
+  /// How much of the glow is shown, from 0 (hidden) to 1 (full).
+  ValueListenable<double>? get glowAnimation => _glowAnimation;
+  ValueListenable<double>? _glowAnimation;
+  set glowAnimation(ValueListenable<double>? value) {
+    if (identical(_glowAnimation, value)) return;
+    _swapListenable(_glowAnimation, value);
+    _glowAnimation = value;
+    markNeedsCompositingBitsUpdate();
     markNeedsPaint();
   }
 
-  /// The glow description; its color must be resolved.
+  /// The glow description.
   RatingGlow get glow => _glow;
   RatingGlow _glow;
   set glow(RatingGlow value) {
     if (_glow == value) return;
     _glow = value;
-    _glowPaint = null;
+    markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  /// Glow color used when neither [glow] nor [ratedColorBuilder] gives one.
+  Color? get glowColor => _glowColor;
+  Color? _glowColor;
+  set glowColor(Color? value) {
+    if (_glowColor == value) return;
+    _glowColor = value;
     markNeedsPaint();
   }
 
@@ -383,6 +487,52 @@ class RenderRatingItem extends RenderBox
     if (attached) _registry?._items.add(this);
   }
 
+  /// The animated fill of this item; when null the fill is derived from
+  /// [rating].
+  ValueListenable<double>? get fillAnimation => _fillAnimation;
+  ValueListenable<double>? _fillAnimation;
+  set fillAnimation(ValueListenable<double>? value) {
+    if (identical(_fillAnimation, value)) return;
+    _swapListenable(_fillAnimation, value);
+    _fillAnimation = value;
+    markNeedsPaint();
+  }
+
+  /// The animated progress along a [MorphGlyph]'s morph; when null it follows
+  /// the fill.
+  ValueListenable<double>? get morphAnimation => _morphAnimation;
+  ValueListenable<double>? _morphAnimation;
+  set morphAnimation(ValueListenable<double>? value) {
+    if (identical(_morphAnimation, value)) return;
+    _swapListenable(_morphAnimation, value);
+    _morphAnimation = value;
+    markNeedsPaint();
+  }
+
+  /// The animated scale of the item around its center (press bounce).
+  ValueListenable<double>? get scaleAnimation => _scaleAnimation;
+  ValueListenable<double>? _scaleAnimation;
+  set scaleAnimation(ValueListenable<double>? value) {
+    if (identical(_scaleAnimation, value)) return;
+    _swapListenable(_scaleAnimation, value);
+    _scaleAnimation = value;
+    markNeedsPaint();
+  }
+
+  void _swapListenable(Listenable? old, Listenable? next) {
+    if (!attached) return;
+    old?.removeListener(markNeedsPaint);
+    next?.addListener(markNeedsPaint);
+  }
+
+  Iterable<Listenable> get _listenables => [
+    _rating,
+    ?_glowAnimation,
+    ?_fillAnimation,
+    ?_morphAnimation,
+    ?_scaleAnimation,
+  ];
+
   @override
   void setupParentData(RenderBox child) {
     if (child.parentData is! RatingItemParentData) {
@@ -393,15 +543,17 @@ class RenderRatingItem extends RenderBox
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _rating.addListener(markNeedsPaint);
-    _glowing?.addListener(markNeedsPaint);
+    for (final listenable in _listenables) {
+      listenable.addListener(markNeedsPaint);
+    }
     _registry?._items.add(this);
   }
 
   @override
   void detach() {
-    _rating.removeListener(markNeedsPaint);
-    _glowing?.removeListener(markNeedsPaint);
+    for (final listenable in _listenables) {
+      listenable.removeListener(markNeedsPaint);
+    }
     _registry?._items.remove(this);
     super.detach();
   }
@@ -410,14 +562,21 @@ class RenderRatingItem extends RenderBox
   void dispose() {
     _rated.clear();
     _unrated.clear();
+    _glowLayers.clear();
+    _scaleLayer.layer = null;
     _ratedIcon.dispose();
     _unratedIcon.dispose();
+    _glowIcon.dispose();
     super.dispose();
   }
 
-  // Builder items are filtered with layers, which requires compositing.
+  bool get _canGlow => _glow.enabled && _glowAnimation != null;
+
+  // Builder items are filtered with layers, and child glows are blurred with
+  // layers, both of which require compositing.
   @override
-  bool get alwaysNeedsCompositing => childCount == 1;
+  bool get alwaysNeedsCompositing =>
+      childCount == 1 || (childCount == 3 && _canGlow);
 
   @override
   double computeMinIntrinsicWidth(double height) => _itemSize;
@@ -460,6 +619,15 @@ class RenderRatingItem extends RenderBox
       ..scaleByDouble(scale, scale, 1, 1);
   }
 
+  /// Scales by [factor] around the center of the item.
+  Matrix4 _scaleAroundCenter(double factor) {
+    final center = size.center(Offset.zero);
+    return Matrix4.identity()
+      ..translateByDouble(center.dx, center.dy, 0, 1)
+      ..scaleByDouble(factor, factor, 1, 1)
+      ..translateByDouble(-center.dx, -center.dy, 0, 1);
+  }
+
   @override
   bool hitTestSelf(Offset position) => true;
 
@@ -474,28 +642,65 @@ class RenderRatingItem extends RenderBox
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    final scale = _scale;
+    if (scale != 1) transform.multiply(_scaleAroundCenter(scale));
     transform.multiply((child.parentData! as RatingItemParentData).fit);
   }
 
-  double get _fill => itemFill(_rating.value, _index);
+  /// The current fill of this item, within `[0, 1]`.
+  double get fill => (_fillAnimation?.value ?? itemFill(_rating.value, _index))
+      .clamp(0.0, 1.0);
+
+  double get _scale {
+    final scale = _scaleAnimation?.value ?? 1;
+    return (scale - 1).abs() < _epsilon ? 1 : scale;
+  }
+
+  /// Strength of the glow behind this item: only rated parts glow.
+  double get _glowStrength {
+    if (!_canGlow) return 0;
+    return _glowAnimation!.value.clamp(0.0, 1.0) * fill;
+  }
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final value = _rating.value;
-    final fill = itemFill(value, _index);
-
-    if (_glow.enabled && (_glowing?.value ?? false)) {
-      _paintGlow(context.canvas, offset);
+    final scale = _scale;
+    if (scale == 1) {
+      _scaleLayer.layer = null;
+      _paintContents(context, offset);
+      return;
     }
+    _scaleLayer.layer = context.pushTransform(
+      needsCompositing,
+      offset,
+      _scaleAroundCenter(scale),
+      _paintContents,
+      oldLayer: _scaleLayer.layer,
+    );
+  }
+
+  void _paintContents(PaintingContext context, Offset offset) {
+    final value = _rating.value;
+    final fill = this.fill;
+    final glow = _glowStrength;
 
     if (childCount == 0) {
       _rated.clear();
       _unrated.clear();
+      _glowLayers.clear();
       final glyph = _glyph;
       if (glyph != null) {
+        if (glow > 0) _paintGlyphGlow(context.canvas, offset, glyph, glow);
         _paintGlyph(context.canvas, offset, glyph, fill, value);
       }
       return;
+    }
+
+    if (glow > 0) {
+      final glowChild = childCount == 3 ? _slotChild(fill).$1 : firstChild!;
+      _paintChildGlow(context, offset, glowChild, glow);
+    } else {
+      _glowLayers.clear();
     }
 
     if (childCount == 3) {
@@ -506,18 +711,95 @@ class RenderRatingItem extends RenderBox
     _paintBuilderChild(context, offset, firstChild!, fill, value);
   }
 
-  void _paintGlow(Canvas canvas, Offset offset) {
-    final glowPaint = _glowPaint ??= Paint()
-      ..color = (_glow.color ?? _defaultGlyphColor).withAlpha(50)
-      ..maskFilter = MaskFilter.blur(
-        BlurStyle.normal,
-        Shadow.convertRadiusToSigma(_glow.blurRadius),
-      );
-    canvas.drawCircle(
-      (offset & size).center,
-      size.shortestSide / 2 + _glow.radius,
-      glowPaint,
+  /// The color of the glow at the current rating.
+  Color _resolveGlowColor() =>
+      _glow.color ??
+      _ratedColorBuilder?.call(_rating.value) ??
+      _glowColor ??
+      _glyphColor ??
+      _defaultGlyphColor;
+
+  /// Scales from the item size to the glow size.
+  double get _glowSpread {
+    final side = size.shortestSide;
+    return side <= 0 ? 1 : (side + _glow.radius * 2) / side;
+  }
+
+  double get _glowSigma => Shadow.convertRadiusToSigma(_glow.blurRadius);
+
+  void _paintGlyphGlow(
+    Canvas canvas,
+    Offset offset,
+    RatingGlyph glyph,
+    double strength,
+  ) {
+    final rect = offset & size;
+    final color = _resolveGlowColor();
+    final alpha = color.a * _glow.opacity * strength;
+    switch (glyph) {
+      case IconGlyph(:final icon):
+        // Quantize the alpha so that a fade relays out a handful of times.
+        final quantized = (alpha * 255).round() / 255;
+        if (quantized <= 0) return;
+        _drawIcon(
+          canvas,
+          rect,
+          icon,
+          color.withValues(alpha: quantized),
+          _glowIcon,
+          extent: rect.shortestSide * _glowSpread,
+          sigma: _glowSigma,
+        );
+      case ShapeGlyph() || MorphGlyph():
+        final sigma = _glowSigma;
+        if (_glowPaintBlur != sigma) {
+          _glowPaintBlur = sigma;
+          _glowPaint.maskFilter = sigma > 0
+              ? MaskFilter.blur(BlurStyle.normal, sigma)
+              : null;
+        }
+        final path = _resolveShapePath(glyph, rect.size);
+        canvas
+          ..save()
+          ..translate(rect.left, rect.top)
+          ..transform(_scaleAroundCenter(_glowSpread).storage)
+          ..drawPath(path, _glowPaint..color = color.withValues(alpha: alpha))
+          ..restore();
+    }
+  }
+
+  void _paintChildGlow(
+    PaintingContext context,
+    Offset offset,
+    RenderBox child,
+    double strength,
+  ) {
+    final color = _resolveGlowColor();
+    final glowColor = color.withValues(
+      alpha: color.a * _glow.opacity * strength,
     );
+    final sigma = _glowSigma;
+    final blur = (_glowLayers.blur.layer ??= ImageFilterLayer())
+      ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma);
+    final transform = _scaleAroundCenter(_glowSpread)
+      ..multiply((child.parentData! as RatingItemParentData).fit);
+
+    context.pushLayer(blur, (context, offset) {
+      _glowLayers.filter.layer = context.pushColorFilter(
+        offset,
+        ColorFilter.mode(glowColor, BlendMode.srcIn),
+        (context, offset) {
+          _glowLayers.transform.layer = context.pushTransform(
+            needsCompositing,
+            offset,
+            transform,
+            (context, offset) => context.paintChild(child, offset),
+            oldLayer: _glowLayers.transform.layer,
+          );
+        },
+        oldLayer: _glowLayers.filter.layer,
+      );
+    }, offset);
   }
 
   /// Splits the item rect into the rated and unrated rects for [fill].
@@ -535,16 +817,21 @@ class RenderRatingItem extends RenderBox
     };
   }
 
-  // Items mode: one of empty, half, full is painted untouched.
-  void _paintSlot(PaintingContext context, Offset offset, double fill) {
+  /// The child shown in items mode for [fill], and whether it is mirrored.
+  (RenderBox child, bool mirror) _slotChild(double fill) {
     final empty = firstChild!;
     final half = childAfter(empty)!;
     final full = childAfter(half)!;
-    final (child, mirror) = switch (fill) {
+    return switch (fill) {
       >= 1 - _epsilon => (full, false),
       > _epsilon => (half, _mirrorHalf),
       _ => (empty, false),
     };
+  }
+
+  // Items mode: one of empty, half, full is painted untouched.
+  void _paintSlot(PaintingContext context, Offset offset, double fill) {
+    final (child, mirror) = _slotChild(fill);
     var transform = (child.parentData! as RatingItemParentData).fit;
     if (mirror) {
       transform = Matrix4.identity()
@@ -696,9 +983,26 @@ class RenderRatingItem extends RenderBox
       unratedOpacity: _unratedOpacity,
     );
 
+    // A morph is never split: the whole item takes the in-between shape and
+    // the blended color.
+    if (glyph is MorphGlyph) {
+      _drawPath(
+        canvas,
+        rect,
+        _resolveShapePath(glyph, rect.size),
+        Color.lerp(unratedColor, ratedColor, fill)!,
+      );
+      return;
+    }
+
     void draw(Color color, _IconCache cache) => switch (glyph) {
       IconGlyph(:final icon) => _drawIcon(canvas, rect, icon, color, cache),
-      ShapeGlyph(:final shape) => _drawShape(canvas, rect, shape, color),
+      ShapeGlyph() || MorphGlyph() => _drawPath(
+        canvas,
+        rect,
+        _resolveShapePath(glyph, rect.size),
+        color,
+      ),
     };
 
     if (fill >= 1 - _epsilon) {
@@ -725,9 +1029,16 @@ class RenderRatingItem extends RenderBox
     Rect rect,
     IconData icon,
     Color color,
-    _IconCache cache,
-  ) {
-    final painter = cache.resolve(icon, rect.shortestSide, color);
+    _IconCache cache, {
+    double? extent,
+    double? sigma,
+  }) {
+    final painter = cache.resolve(
+      icon,
+      extent ?? rect.shortestSide,
+      color,
+      sigma: sigma,
+    );
     final origin = Offset(
       rect.left + (rect.width - painter.width) / 2,
       rect.top + (rect.height - painter.height) / 2,
@@ -744,18 +1055,36 @@ class RenderRatingItem extends RenderBox
     }
   }
 
-  void _drawShape(Canvas canvas, Rect rect, ShapeBorder shape, Color color) {
-    if (_shapePath == null || _shapePathSize != rect.size) {
-      _shapePath = shape.getOuterPath(
-        Offset.zero & rect.size,
-        textDirection: _textDirection,
-      );
-      _shapePathSize = rect.size;
+  /// The morph progress of a [MorphGlyph]: its spring, or the fill.
+  double get _morphProgress => _morphAnimation?.value ?? fill;
+
+  /// The outline of a shape or morph glyph in local coordinates, cached by
+  /// size and morph progress so resting items never rebuild it.
+  Path _resolveShapePath(RatingGlyph glyph, Size size) {
+    final progress = glyph is MorphGlyph ? _morphProgress : null;
+    if (_shapePath != null &&
+        _shapePathSize == size &&
+        _shapePathProgress == progress) {
+      return _shapePath!;
     }
+    final border = switch (glyph) {
+      ShapeGlyph(:final shape) => shape,
+      MorphGlyph() => glyph.at(progress!),
+      IconGlyph() => throw StateError('Icon glyphs have no outline.'),
+    };
+    _shapePathSize = size;
+    _shapePathProgress = progress;
+    return _shapePath = border.getOuterPath(
+      Offset.zero & size,
+      textDirection: _textDirection,
+    );
+  }
+
+  void _drawPath(Canvas canvas, Rect rect, Path path, Color color) {
     canvas
       ..save()
       ..translate(rect.left, rect.top)
-      ..drawPath(_shapePath!, _glyphPaint..color = color)
+      ..drawPath(path, _glyphPaint..color = color)
       ..restore();
   }
 
@@ -764,7 +1093,7 @@ class RenderRatingItem extends RenderBox
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('index', _index))
-      ..add(DoubleProperty('fill', _fill))
+      ..add(DoubleProperty('fill', fill))
       ..add(DoubleProperty('itemSize', _itemSize))
       ..add(EnumProperty('textDirection', _textDirection))
       ..add(EnumProperty('unratedStyle', _unratedStyle));

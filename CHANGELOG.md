@@ -1,18 +1,50 @@
 ## 5.0.0
 A from-scratch rewrite on modern Dart (primary constructors, records, patterns)
-focused on performance, with 4.x code still compiling.
+focused on performance and Material 3 Expressive, with 4.x code still
+compiling.
 
 **Requirements**
 * Dart `^3.13.0`, Flutter `>=3.47.0`.
-* The package now only depends on the Flutter widgets layer (no Material), so it
-  works with `material_ui`, `cupertino_ui` or custom design systems.
+* Built on `material_ui` (`^1.11.0`): shapes, springs, `Tooltip`,
+  `LinearProgressIndicator`, `ColorScheme` and theme tokens come from it
+  instead of hand-rolled copies. Expressive behavior is opt-in, so non-Material
+  looks are still possible.
+
+**Material 3 Expressive**
+* `RatingBar.morph` and `RatingBarIndicator.morph`: items morph from an
+  unrated to a rated `MaterialShapes` shape (for example `circle` to `sunny`)
+  as they fill. A partly rated item takes the in-between shape and a blended
+  color.
+* `motionScheme: RatingMotionScheme.standard | .expressive` on every bar,
+  indicator and the theme turns on expressive mode: item fills and morphs are
+  driven by the `Springs` tokens, keep their velocity when interrupted, and
+  jump when the platform asks to reduce motion. `.morph` defaults to
+  `expressive`.
+* `spatialSpring` and `effectsSpring` override the scheme's springs.
+* `pressBounce`: the pressed item squashes and springs back.
+* `staggerDelay`: items that change together cascade (30ms apart by default).
+* In expressive mode, unset colors come from the ambient `ColorScheme`
+  (`primary`, `surfaceContainerHighest`, `secondary` for focus).
+* `RatingBarThemeData` is a `ThemeExtension`, so it can live in
+  `ThemeData.extensions`; `RatingBarThemeData.expressive(colorScheme)` sets up
+  colors and springs in one call.
+* `MaterialShapes`, `RoundedPolygon`, `CornerRounding` and `Springs` are
+  re-exported.
+
+**Glow**
+* The glow follows each item's outline (shape, icon glyph or widget
+  silhouette) instead of a circle, lights only the rated part of the bar in
+  proportion to the fill, fades in and out (on a spring in expressive mode),
+  and takes its color from `ratedColorBuilder` when set.
+* `RatingGlow.opacity` and `RatingGlow.showOn` (`drag`, `press`, `hover`,
+  `focus`; drag and press by default).
 
 **Performance**
 * Each item is a single render object that reads the rating at paint time:
   dragging, hovering and animating only repaint. No widgets are rebuilt and
   `itemBuilder` is not called again.
 * One gesture detector per bar instead of one per item, no `Material` wrapper,
-  and layer reuse for clipping and color filters.
+  and layer reuse for clipping, color filters and glows.
 * New `.icon` and `.shape` constructors paint glyphs directly without child
   widgets.
 
@@ -27,13 +59,14 @@ focused on performance, with 4.x code still compiling.
 * Animated fill with `animationDuration` and `animationCurve` (bar and
   indicator).
 * `enableFeedback` for haptics, plus `onRatingStart` and `onRatingEnd`.
-* `itemLabelBuilder` for tooltips, semantics and announcements.
+* `itemLabelBuilder` for Material tooltips, semantics and announcements.
 * `ratedColorBuilder` for value-based colors.
 * `unratedStyle` (`mask`, `grayscale`, `opacity`) and `unratedOpacity`.
 * `itemSpacing` and `runSpacing`.
 * `allowClear` and `clearOnAnyItem`.
 * Slider semantics with increase and decrease actions.
-* `RatingFormField`, `RatingSummary`, and `RatingBarTheme` with
+* `RatingFormField`, `RatingSummary` (with Material `LinearProgressIndicator`
+  bars and `TextTheme` styles), and `RatingBarTheme` with
   `RatingBarThemeData`.
 
 **Fixes**
@@ -51,9 +84,11 @@ migrates the renames)
 
 **Behavior changes**
 * `onRatingUpdate` is now optional; null makes the bar read-only.
-* Default colors no longer come from the Material theme. The unrated color
-  defaults to the `IconTheme` color at 38% opacity; use `RatingBarTheme` to
-  customize it.
+* Outside expressive mode, default colors no longer come from the Material
+  theme. The unrated color defaults to the `IconTheme` color at 38% opacity;
+  use `RatingBarTheme`, or a `motionScheme` for `ColorScheme` colors.
+* The default `animationCurve` is `Easing.standard`.
+* The glow no longer lights unrated items, and also shows on press.
 * In RTL, `RatingBarIndicator` fills from the right instead of mirroring the
   item widgets.
 * `RatingBarIndicator.itemPadding` now accepts any `EdgeInsetsGeometry`.

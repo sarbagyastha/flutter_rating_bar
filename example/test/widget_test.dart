@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:flutter_rating_bar_example/demos/expressive_demos.dart';
 import 'package:flutter_rating_bar_example/demos/input_demos.dart';
 import 'package:flutter_rating_bar_example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,5 +62,28 @@ void main() {
       tester.widget<RatingBar>(find.byType(RatingBar).first).direction,
       Axis.vertical,
     );
+  });
+
+  testWidgets('the M3 Expressive morph demo morphs on tap', (tester) async {
+    tester.view.physicalSize = const Size(1400, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const RatingBarExampleApp());
+    await tester.pumpAndSettle();
+
+    final morphDemo = find.byType(MorphDemo);
+    Finder inMorphDemo(Finder finder) =>
+        find.descendant(of: morphDemo, matching: finder);
+    expect(inMorphDemo(find.text('Rating: 3.0')), findsOneWidget);
+
+    final rect = tester.getRect(inMorphDemo(find.byType(RatingBar)));
+    await tester.tapAt(rect.centerRight - const Offset(4, 0));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(inMorphDemo(find.text('Heart')));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(inMorphDemo(find.text('Rating: 5.0')), findsOneWidget);
   });
 }

@@ -3,24 +3,36 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:material_ui/material_ui.dart'
+    show ColorScheme, Theme, ThemeData, ThemeExtension;
 
 /// Default values for [RatingBar], [RatingBarIndicator], [RatingFormField]
 /// and [RatingSummary] descendants.
 ///
-/// Provide it with a [RatingBarTheme] widget, for example from
-/// `MaterialApp.builder`. Any explicit widget parameter wins over the theme.
+/// Provide it with a [RatingBarTheme] widget, or as a [ThemeData] extension:
 ///
-/// This package only depends on the Flutter widgets layer, so it works the
-/// same with Material, Cupertino or a custom design system.
+/// ```dart
+/// MaterialApp(
+///   theme: ThemeData(
+///     extensions: [RatingBarThemeData.expressive(colorScheme)],
+///   ),
+/// )
+/// ```
+///
+/// A [RatingBarTheme] wins over the [ThemeData] extension, and any explicit
+/// widget parameter wins over both.
 @immutable
 class const RatingBarThemeData({
-  /// Color of rated glyph items (`.icon` and `.shape` constructors) and of
-  /// [RatingSummary] bars. Defaults to amber.
+  /// Color of rated glyph items (`.icon`, `.shape` and `.morph`
+  /// constructors) and of [RatingSummary] bars.
+  ///
+  /// Defaults to `ColorScheme.primary` in expressive mode, otherwise amber.
   final Color? ratedColor,
 
   /// Color of the unrated portion of an item.
   ///
-  /// Defaults to the ambient [IconTheme] color at 38% opacity.
+  /// Defaults to `ColorScheme.surfaceContainerHighest` in expressive mode,
+  /// otherwise the ambient [IconTheme] color at 38% opacity.
   final Color? unratedColor,
 
   /// How the unrated portion of an item is drawn.
@@ -29,7 +41,7 @@ class const RatingBarThemeData({
   /// Opacity used by [RatingUnratedStyle.opacity].
   final double? unratedOpacity,
 
-  /// Glow painted behind items while dragging.
+  /// Glow painted behind rated items while the user interacts.
   final RatingGlow? glowStyle,
 
   /// Width and height of each item.
@@ -45,9 +57,13 @@ class const RatingBarThemeData({
   final Color? focusColor,
 
   /// Duration of the fill animation on tap, keyboard and value changes.
+  ///
+  /// Ignored in expressive mode, where springs drive the animation.
   final Duration? animationDuration,
 
   /// Curve of the fill animation.
+  ///
+  /// Ignored in expressive mode, where springs drive the animation.
   final Curve? animationCurve,
 
   /// Whether a haptic selection click is played when the value changes.
@@ -55,11 +71,41 @@ class const RatingBarThemeData({
 
   /// Color of [RatingFormField] error text.
   final Color? errorColor,
-}) with Diagnosticable {
+
+  /// The Material 3 Expressive motion scheme; non-null turns on expressive
+  /// mode for every descendant rating bar.
+  final RatingMotionScheme? motionScheme,
+
+  /// Overrides the spatial spring of the motion scheme (morph, press bounce).
+  final SpringDescription? spatialSpring,
+
+  /// Overrides the effects spring of the motion scheme (fill, color, glow).
+  final SpringDescription? effectsSpring,
+
+  /// Whether the pressed item bounces in expressive mode. Defaults to true.
+  final bool? pressBounce,
+
+  /// Delay between items that start moving together in expressive mode.
+  /// Defaults to 30ms; [Duration.zero] turns the cascade off.
+  final Duration? staggerDelay,
+}) extends ThemeExtension<RatingBarThemeData> with Diagnosticable {
   /// Creates a rating bar theme description.
   this;
 
-  /// Returns a copy with the given fields replaced.
+  /// A Material 3 Expressive theme whose colors come from [scheme].
+  factory expressive(
+    ColorScheme scheme, {
+    RatingMotionScheme motionScheme = RatingMotionScheme.expressive,
+  }) => RatingBarThemeData(
+    motionScheme: motionScheme,
+    ratedColor: scheme.primary,
+    unratedColor: scheme.surfaceContainerHighest,
+    focusColor: scheme.secondary,
+    errorColor: scheme.error,
+    glowStyle: RatingGlow(color: scheme.primary),
+  );
+
+  @override
   RatingBarThemeData copyWith({
     Color? ratedColor,
     Color? unratedColor,
@@ -74,6 +120,11 @@ class const RatingBarThemeData({
     Curve? animationCurve,
     bool? enableFeedback,
     Color? errorColor,
+    RatingMotionScheme? motionScheme,
+    SpringDescription? spatialSpring,
+    SpringDescription? effectsSpring,
+    bool? pressBounce,
+    Duration? staggerDelay,
   }) => RatingBarThemeData(
     ratedColor: ratedColor ?? this.ratedColor,
     unratedColor: unratedColor ?? this.unratedColor,
@@ -88,6 +139,11 @@ class const RatingBarThemeData({
     animationCurve: animationCurve ?? this.animationCurve,
     enableFeedback: enableFeedback ?? this.enableFeedback,
     errorColor: errorColor ?? this.errorColor,
+    motionScheme: motionScheme ?? this.motionScheme,
+    spatialSpring: spatialSpring ?? this.spatialSpring,
+    effectsSpring: effectsSpring ?? this.effectsSpring,
+    pressBounce: pressBounce ?? this.pressBounce,
+    staggerDelay: staggerDelay ?? this.staggerDelay,
   );
 
   /// Returns a copy where null fields are taken from [other].
@@ -107,33 +163,39 @@ class const RatingBarThemeData({
       animationCurve: animationCurve ?? other.animationCurve,
       enableFeedback: enableFeedback ?? other.enableFeedback,
       errorColor: errorColor ?? other.errorColor,
+      motionScheme: motionScheme ?? other.motionScheme,
+      spatialSpring: spatialSpring ?? other.spatialSpring,
+      effectsSpring: effectsSpring ?? other.effectsSpring,
+      pressBounce: pressBounce ?? other.pressBounce,
+      staggerDelay: staggerDelay ?? other.staggerDelay,
     );
   }
 
-  /// Linearly interpolates between two themes.
-  // Mirrors the static `lerp` of Flutter's theme data classes.
-  // ignore: prefer_constructors_over_static_methods
-  static RatingBarThemeData lerp(
-    RatingBarThemeData? a,
-    RatingBarThemeData? b,
-    double t,
-  ) {
-    if (identical(a, b) && a != null) return a;
+  /// Linearly interpolates between this theme and [other].
+  @override
+  RatingBarThemeData lerp(RatingBarThemeData? other, double t) {
+    if (identical(this, other)) return this;
     T? pick<T>(T? x, T? y) => t < 0.5 ? x : y;
+    final b = other;
     return RatingBarThemeData(
-      ratedColor: Color.lerp(a?.ratedColor, b?.ratedColor, t),
-      unratedColor: Color.lerp(a?.unratedColor, b?.unratedColor, t),
-      unratedStyle: pick(a?.unratedStyle, b?.unratedStyle),
-      unratedOpacity: lerpDouble(a?.unratedOpacity, b?.unratedOpacity, t),
-      glowStyle: pick(a?.glowStyle, b?.glowStyle),
-      itemSize: lerpDouble(a?.itemSize, b?.itemSize, t),
-      itemPadding: EdgeInsetsGeometry.lerp(a?.itemPadding, b?.itemPadding, t),
-      itemSpacing: lerpDouble(a?.itemSpacing, b?.itemSpacing, t),
-      focusColor: Color.lerp(a?.focusColor, b?.focusColor, t),
-      animationDuration: pick(a?.animationDuration, b?.animationDuration),
-      animationCurve: pick(a?.animationCurve, b?.animationCurve),
-      enableFeedback: pick(a?.enableFeedback, b?.enableFeedback),
-      errorColor: Color.lerp(a?.errorColor, b?.errorColor, t),
+      ratedColor: Color.lerp(ratedColor, b?.ratedColor, t),
+      unratedColor: Color.lerp(unratedColor, b?.unratedColor, t),
+      unratedStyle: pick(unratedStyle, b?.unratedStyle),
+      unratedOpacity: lerpDouble(unratedOpacity, b?.unratedOpacity, t),
+      glowStyle: pick(glowStyle, b?.glowStyle),
+      itemSize: lerpDouble(itemSize, b?.itemSize, t),
+      itemPadding: EdgeInsetsGeometry.lerp(itemPadding, b?.itemPadding, t),
+      itemSpacing: lerpDouble(itemSpacing, b?.itemSpacing, t),
+      focusColor: Color.lerp(focusColor, b?.focusColor, t),
+      animationDuration: pick(animationDuration, b?.animationDuration),
+      animationCurve: pick(animationCurve, b?.animationCurve),
+      enableFeedback: pick(enableFeedback, b?.enableFeedback),
+      errorColor: Color.lerp(errorColor, b?.errorColor, t),
+      motionScheme: pick(motionScheme, b?.motionScheme),
+      spatialSpring: pick(spatialSpring, b?.spatialSpring),
+      effectsSpring: pick(effectsSpring, b?.effectsSpring),
+      pressBounce: pick(pressBounce, b?.pressBounce),
+      staggerDelay: pick(staggerDelay, b?.staggerDelay),
     );
   }
 
@@ -152,7 +214,12 @@ class const RatingBarThemeData({
       other.animationDuration == animationDuration &&
       other.animationCurve == animationCurve &&
       other.enableFeedback == enableFeedback &&
-      other.errorColor == errorColor;
+      other.errorColor == errorColor &&
+      other.motionScheme == motionScheme &&
+      _springEquals(other.spatialSpring, spatialSpring) &&
+      _springEquals(other.effectsSpring, effectsSpring) &&
+      other.pressBounce == pressBounce &&
+      other.staggerDelay == staggerDelay;
 
   @override
   int get hashCode => Object.hash(
@@ -169,7 +236,25 @@ class const RatingBarThemeData({
     animationCurve,
     enableFeedback,
     errorColor,
+    motionScheme,
+    _springHash(spatialSpring),
+    _springHash(effectsSpring),
+    pressBounce,
+    staggerDelay,
   );
+
+  // SpringDescription has no value equality.
+  static bool _springEquals(SpringDescription? a, SpringDescription? b) =>
+      identical(a, b) ||
+      (a != null &&
+          b != null &&
+          a.mass == b.mass &&
+          a.stiffness == b.stiffness &&
+          a.damping == b.damping);
+
+  static int _springHash(SpringDescription? spring) => spring == null
+      ? 0
+      : Object.hash(spring.mass, spring.stiffness, spring.damping);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -208,7 +293,25 @@ class const RatingBarThemeData({
           ifFalse: 'no feedback',
         ),
       )
-      ..add(ColorProperty('errorColor', errorColor, defaultValue: null));
+      ..add(ColorProperty('errorColor', errorColor, defaultValue: null))
+      ..add(EnumProperty('motionScheme', motionScheme, defaultValue: null))
+      ..add(
+        DiagnosticsProperty('spatialSpring', spatialSpring, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty('effectsSpring', effectsSpring, defaultValue: null),
+      )
+      ..add(
+        FlagProperty(
+          'pressBounce',
+          value: pressBounce,
+          ifTrue: 'press bounce',
+          ifFalse: 'no press bounce',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty('staggerDelay', staggerDelay, defaultValue: null),
+      );
   }
 }
 
@@ -222,6 +325,8 @@ class const RatingBarThemeData({
 ///   ),
 /// )
 /// ```
+///
+/// The [ThemeData] extension can be used instead; see [RatingBarThemeData].
 class const RatingBarTheme({
   /// The theme values for descendant rating widgets.
   required final RatingBarThemeData data,
@@ -231,11 +336,17 @@ class const RatingBarTheme({
   /// Creates a theme that applies [data] to descendant rating widgets.
   this;
 
-  /// The closest [RatingBarThemeData], merged with enclosing themes, or an
-  /// empty theme when none is provided.
-  static RatingBarThemeData of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<RatingBarTheme>()?.data ??
-      const RatingBarThemeData();
+  /// The closest [RatingBarThemeData], merged with the [ThemeData]
+  /// extension, or an empty theme when neither is provided.
+  static RatingBarThemeData of(BuildContext context) {
+    final inherited = context
+        .dependOnInheritedWidgetOfExactType<RatingBarTheme>()
+        ?.data;
+    final extension = Theme.of(context).extension<RatingBarThemeData>();
+    return inherited?.merge(extension) ??
+        extension ??
+        const RatingBarThemeData();
+  }
 
   /// Creates a theme that merges [data] with the enclosing theme.
   static Widget merge({

@@ -1,4 +1,5 @@
 import 'package:flutter_rating_bar_example/demos/display_demos.dart';
+import 'package:flutter_rating_bar_example/demos/expressive_demos.dart';
 import 'package:flutter_rating_bar_example/demos/input_demos.dart';
 import 'package:flutter_rating_bar_example/demos/more_demos.dart';
 import 'package:flutter_rating_bar_example/settings.dart';
@@ -20,6 +21,9 @@ class _HomePageState extends State<HomePage> {
     final brightness = Theme.of(context).brightness;
     final settings = _settings;
     final demos = <Widget>[
+      MorphDemo(settings: settings),
+      MotionSchemeDemo(settings: settings),
+      const ExpressiveThemeDemo(),
       BuilderDemo(settings: settings),
       ItemsDemo(settings: settings),
       EmojiDemo(settings: settings),
