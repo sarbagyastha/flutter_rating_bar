@@ -1,7 +1,8 @@
 ## 5.0.0
-A from-scratch rewrite on modern Dart (primary constructors, records, patterns)
-focused on performance and Material 3 Expressive, with 4.x code still
-compiling.
+**November 21, 2026**
+
+A from-scratch rewrite on modern Dart focused on performance and Material 3 Expressive,
+with 4.x code still compiling.
 
 **Requirements**
 * Dart `^3.13.0`, Flutter `>=3.47.0`.

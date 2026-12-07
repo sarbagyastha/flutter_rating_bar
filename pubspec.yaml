@@ -28,7 +28,7 @@ screenshots:
     path: screenshots/basics.webp
   - description: Half and step ratings, labels, value-based colors, min and max ratings.
     path: screenshots/behavior.webp
-  - description: Read-only RatingBarIndicator and an app-store style RatingSummary histogram.
+  - description: Read-only RatingBar and an app-store style RatingSummary histogram.
     path: screenshots/display.webp
   - description: Recipes with a validated review form, a product card and a feedback prompt.
     path: screenshots/recipes.webp

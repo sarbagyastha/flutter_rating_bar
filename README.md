@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 <div align="center">
 
 <a href="https://rating.sarbagyastha.com.np/">
@@ -50,7 +52,7 @@ customizable rating bar for Flutter with any fraction you like and
   - [Springs and motion](#motion)
   - [Glow](#glow)
 - [🎚️ Behavior: steps, control, labels](#behavior)
-- [📊 Indicators and summaries](#display)
+- [📊 Read-only ratings and summaries](#display)
 - [🧩 Recipes: forms and more](#recipes)
 - [🎛️ Theming](#theming)
 - [⚡ Performance](#performance)
@@ -74,7 +76,7 @@ customizable rating bar for Flutter with any fraction you like and
 | ✨ **Glow** | Follows each item's outline and lights only what is rated |
 | ½ **Any fraction** | Whole, half or **any step** (0.1, 0.25, …), with min and max ratings |
 | 🎮 **Controlled or not** | Own the value yourself, or let the bar do it, with optional **animated** fill |
-| 🎨 **Unrated styles** | **Mask**, **grayscale** (great for emoji and images) or **opacity**, plus value-based colors |
+| 🎨 **Unrated styles** | **Mask**, **grayscale** (great for emoji and images), **opacity** or **hidden**, plus value-based colors |
 | 🗣️ **Accessible** | Labels for tooltips, semantics and screen reader announcements |
 | 📝 **Forms & summaries** | `RatingFormField` with validation and `RatingSummary` app-store breakdowns |
 | ↔️ **Any layout** | Horizontal or vertical, LTR or RTL, wrapping with spacing |
@@ -145,7 +147,8 @@ one tap away.
 
 ## ⭐ The building blocks
 
-Five ways to describe your items, from fastest to most flexible.
+Five ways to describe your items, from fastest to most flexible. The
+fifth, `.morph`, lives under [Morphing shapes](#morph).
 
 <a id="icons-and-shapes"></a>
 
@@ -251,7 +254,7 @@ RatingBar(
 The heart icons are
 [available here](https://github.com/sarbagyastha/flutter_rating_bar/tree/main/example/assets).
 
-<p align="right"><a href="#features">back to top ↑</a></p>
+<p align="right"><a href="#top">back to top ↑</a></p>
 
 ---
 
@@ -345,7 +348,7 @@ RatingBar.icon(
 )
 ```
 
-<p align="right"><a href="#features">back to top ↑</a></p>
+<p align="right"><a href="#top">back to top ↑</a></p>
 
 ---
 
@@ -357,15 +360,21 @@ RatingBar.icon(
 RatingBar.icon(
   Icons.star_rounded,
   rating: _rating, // 🎮 the parent owns the value
+  itemCount: 10, // a 10-point scale
+  minRating: 1, // can't go below one item
+  maxRating: 9, // …or above nine
   stepSize: 0.25, // ¼ steps
   animationDuration: const Duration(milliseconds: 300),
   enableFeedback: true,
-  itemLabelBuilder: (index) => const ['Bad', 'Poor', 'Okay', 'Good', 'Great'][index],
-  ratedColorBuilder: (rating) => rating < 3 ? Colors.red : Colors.green,
+  itemLabelBuilder: (index) => '${index + 1} of 10', // tooltips + screen readers
+  ratedColorBuilder: (rating) => rating < 5 ? Colors.red : Colors.green,
   onHover: (rating) => setState(() => _preview = rating),
   onRatingUpdate: (rating) => setState(() => _rating = rating),
 )
 ```
+
+Set `enableDrag: false` for tap-only input, and `reportWhileDragging: true`
+to get `onRatingUpdate` on every drag step instead of only on release.
 
 > 💡 Leave `onRatingUpdate` null for a read-only bar: pass `rating` and it
 > shows any fraction, such as 3.7.
@@ -446,7 +455,7 @@ The whole bar shares one gesture detector, and `.icon`, `.shape` and `.morph`
 items are painted directly without child widgets. Springs, glows and morphs
 only exist while something moves: a resting bar paints like a static one. 😴
 
-<p align="right"><a href="#features">back to top ↑</a></p>
+<p align="right"><a href="#top">back to top ↑</a></p>
 
 ---
 
@@ -513,7 +522,7 @@ steps. Read-only bars show any fraction out of the box.
 <summary><b>My emoji or images look washed out when unrated.</b></summary>
 
 Use `unratedStyle: RatingUnratedStyle.grayscale` to keep multi-color items
-recognizable, or `.opacity` to fade them.
+recognizable, or `.opacity` to fade them (tune it with `unratedOpacity`).
 
 </details>
 
@@ -572,34 +581,7 @@ delightful, a ⭐ on [GitHub](https://github.com/sarbagyastha/flutter_rating_bar
 or a 👍 on [pub.dev](https://pub.dev/packages/flutter_rating_bar) goes a long
 way.
 
-Released under the MIT License.
-
-<details>
-<summary>Read the license</summary>
-
-```
-Copyright (c) 2021 Sarbagya Dhaubanjar
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-</details>
+Released under the [MIT License](https://github.com/sarbagyastha/flutter_rating_bar/blob/main/LICENSE).
 
 <div align="center">
 
