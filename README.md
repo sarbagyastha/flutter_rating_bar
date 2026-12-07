@@ -2,7 +2,7 @@
 
 [![Pub](https://img.shields.io/pub/v/flutter_rating_bar.svg)](https://pub.dev/packages/flutter_rating_bar)
 [![License](https://img.shields.io/badge/licence-MIT-orange.svg)](https://github.com/sarbagyastha/flutter_rating_bar/blob/main/LICENSE)
-[![Web Demo](https://img.shields.io/badge/Web-Demo-blueviolet.svg)](https://sarbagyastha.com.np/flutter_rating_bar/)
+[![Web Demo](https://img.shields.io/badge/Web-Demo-blueviolet.svg)](https://rating.sarbagyastha.com.np)
 [![GitHub stars](https://img.shields.io/github/stars/sarbagyastha/flutter_rating_bar.svg?style=social)](https://github.com/sarbagyastha/flutter_rating_bar)
 
 A fast, fully customizable rating bar for Flutter, with a read-only indicator
